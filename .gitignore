@@ -1,0 +1,11 @@
+# Full-size source images — kept locally, rebuilt into assets/works/ by build.command.
+# Way too big for git (~1.3 GB).
+assets/_originals/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# editors / temp
+*.swp
+*~

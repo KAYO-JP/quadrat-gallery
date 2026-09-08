@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""
+QUADRAT gallery - build step.
+
+1. (optional) Optimises full-size images from  assets/_originals/**  into
+   web-sized JPGs in  assets/works/**  , mirroring the folder tree.
+2. Scans  assets/works/**  and writes  assets/works.js  , which the page reads.
+
+Folder path = metadata. Example:
+    assets/works/postcards/2023/sunrise.jpg
+      -> category "postcards", year 2023, title "Sunrise"
+    assets/works/mochimono/1/teacup.jpg
+      -> category "mochimono", series 1, title "Teacup"
+
+Filename hints:
+    a name containing "nobg", "nonebg" or "cutout" -> shown floating, no frame.
+
+Optional  assets/meta.csv  (columns: file,title,artist,year,medium,family,cutout)
+can override any field. "file" may be the full relative path or just the name.
+
+Run by double-clicking  build.command  (or:  python3 build-manifest.py ).
+"""
+
+import csv
+import json
+import os
+import re
+import subprocess
+import unicodedata
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ORIGINALS = os.path.join(ROOT, "assets", "_originals")
+WORKS = os.path.join(ROOT, "assets", "works")
+META = os.path.join(ROOT, "assets", "meta.csv")
+FAMILIES = os.path.join(ROOT, "assets", "families.csv")
+OUT = os.path.join(ROOT, "assets", "works.js")
+
+EXTS = (".jpg", ".jpeg", ".png", ".webp")
+MAX_EDGE = 1000
+JPEG_QUALITY = 78
+DATE_PREFIX_RE = re.compile(r"^\d{4}([-_]\d{1,2}){0,2}[-_ ]*")
+NOISE_RE = re.compile(
+    r"(?i)(no-?ne?bg|nobg|cut-?out|vector|リサイズ|サイズ変更済み|\d{3,4}x\d{3,4})")
+LEAD_RE = re.compile(
+    r"(?i)^(img|dsc[n]?|photo|scan|postcard|material[_ ]?goods\d*)[\s_\-]*")
+TAIL_NUM_RE = re.compile(r"[_\-\s]*(\d{1,4})\s*$")
+CAT_LABEL = {
+    "postcards": "Postcards", "a4": "A4", "canvas": "Canvas", "digital-art": "Digital Art",
+    "working-people": "Working People", "mochimono": "MOCHIMONO", "kao": "KAO", "other": "Other",
+}
+
+os.makedirs(WORKS, exist_ok=True)
+
+
+def is_img(name):
+    return name.lower().endswith(EXTS) and not name.startswith(".")
+
+
+def slug(stem):
+    """ASCII, url-safe filename stem (drops spaces / Japanese / punctuation)."""
+    s = unicodedata.normalize("NFKD", stem)
+    s = s.encode("ascii", "ignore").decode()
+    s = re.sub(r"[^A-Za-z0-9._-]+", "-", s)
+    s = re.sub(r"-{2,}", "-", s).strip("-._")
+    return s or "img"
+
+
+def web_name(name):
+    return slug(os.path.splitext(name)[0]) + ".jpg"
+
+
+def web_dst(rel):
+    d = os.path.dirname(rel)
+    return os.path.join(WORKS, d, web_name(os.path.basename(rel))) if d \
+        else os.path.join(WORKS, web_name(rel))
+
+
+def tidy():
+    """Rename any already-built file with spaces / non-ASCII to a url-safe name."""
+    renamed = 0
+    for base, _dirs, files in os.walk(WORKS):
+        for name in list(files):
+            if not is_img(name):
+                continue
+            want = web_name(name)
+            if want == name:
+                continue
+            src = os.path.join(base, name)
+            dst = os.path.join(base, want)
+            n, stem, ext = 2, os.path.splitext(want)[0], os.path.splitext(want)[1]
+            while os.path.exists(dst) and os.path.abspath(dst) != os.path.abspath(src):
+                dst = os.path.join(base, f"{stem}-{n}{ext}"); n += 1
+            os.rename(src, dst)
+            renamed += 1
+    if renamed:
+        print(f"Renamed {renamed} file(s) to url-safe names.")
+
+
+def optimise():
+    if not os.path.isdir(ORIGINALS):
+        return
+    jobs = []
+    for base, _dirs, files in os.walk(ORIGINALS):
+        for name in files:
+            if not is_img(name):
+                continue
+            src = os.path.join(base, name)
+            rel = os.path.relpath(src, ORIGINALS)
+            dst = web_dst(rel)
+            if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+                continue
+            jobs.append((src, dst, rel))
+    if not jobs:
+        return
+    print(f"Optimising {len(jobs)} new image(s) from assets/_originals/ ...")
+    for i, (src, dst, rel) in enumerate(jobs, 1):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        r = subprocess.run(
+            ["sips", "-s", "format", "jpeg", "-s", "formatOptions", str(JPEG_QUALITY),
+             "-Z", str(MAX_EDGE), src, "--out", dst],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        print(f"  [{i}/{len(jobs)}] {rel}  ({'ok' if r.returncode == 0 else 'FAILED'})")
+
+
+def read_csv_map(path, value_col):
+    """{file (full path) or basename -> value_col} from a 2-column csv."""
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        for row in csv.DictReader(fh):
+            row = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+            key = (row.get("file") or row.get("filename") or "").replace("\\", "/")
+            val = row.get(value_col, "")
+            if key and val:
+                out[key] = val
+                out[os.path.basename(key)] = val
+    return out
+
+
+def read_meta():
+    rows = {}
+    if not os.path.isfile(META):
+        return rows
+    with open(META, newline="", encoding="utf-8-sig") as fh:
+        for row in csv.DictReader(fh):
+            row = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+            key = row.get("file") or row.get("filename")
+            if key:
+                rows[key.replace("\\", "/")] = row
+                rows[os.path.basename(key)] = row
+    return rows
+
+
+def clean_title(name, cat, year):
+    s = os.path.splitext(os.path.basename(name))[0]
+    s = unicodedata.normalize("NFC", s)   # macOS stores filenames decomposed (NFD)
+    s = NOISE_RE.sub(" ", s)
+    s = LEAD_RE.sub("", s)
+    tail = TAIL_NUM_RE.search(s)
+    num = tail.group(1) if tail else ""
+    if tail:
+        s = s[:tail.start()]
+    s = re.sub(r"^\d{4}(?:[-_.]\d{1,2}){0,2}[\s_\-.]*", "", s)   # leading date / year
+    s = re.sub(r"[_\-.]+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s)
+    if not s or re.fullmatch(r"[\d\s]*", s):
+        label = CAT_LABEL.get(cat, cat.replace("-", " ").title())
+        s = label + (f" {year}" if year else "")
+    else:
+        s = s[:1].upper() + s[1:]
+    return f"{s} · {num.zfill(3)}" if num else s
+
+
+def scan():
+    entries = []
+    for base, _dirs, files in os.walk(WORKS):
+        for name in sorted(files):
+            if not is_img(name):
+                continue
+            rel = os.path.relpath(os.path.join(base, name), WORKS).replace("\\", "/")
+            parts = rel.split("/")
+            e = {"file": rel}
+            e["category"] = parts[0] if len(parts) > 1 else "other"
+            if e["category"] == "mochimono" and len(parts) > 2 and parts[1] in ("1", "2"):
+                e["series"] = int(parts[1])
+            for seg in parts[1:-1]:
+                if re.fullmatch(r"\d{4}", seg):
+                    e["year"] = int(seg)
+                    break
+            e["title"] = clean_title(name, e["category"], e.get("year"))
+            entries.append(e)
+
+    fams = read_csv_map(FAMILIES, "family")
+    for e in entries:
+        c = fams.get(e["file"]) or fams.get(os.path.basename(e["file"]))
+        if c:
+            e["family"] = c
+
+    meta = read_meta()
+    for e in entries:
+        m = meta.get(e["file"]) or meta.get(os.path.basename(e["file"])) or {}
+        for k in ("title", "artist", "medium", "family"):
+            if m.get(k):
+                e[k] = m[k]
+        if m.get("year"):
+            try:
+                e["year"] = int(m["year"])
+            except ValueError:
+                pass
+        if str(m.get("cutout", "")).lower() in ("1", "true", "yes", "y"):
+            e["cutout"] = True
+
+    entries.sort(key=lambda x: (x.get("category", ""), x.get("year", 0),
+                                x.get("series", 0), x["file"]))
+    return entries
+
+
+def write(entries):
+    with open(OUT, "w", encoding="utf-8") as fh:
+        fh.write("// AUTO-GENERATED by build.command - do not edit by hand.\n")
+        fh.write("// Re-run build.command after adding or removing images in assets/works/.\n")
+        fh.write("window.QUADRAT_WORKS = [\n")
+        for e in entries:
+            fh.write("  " + json.dumps(e, ensure_ascii=False) + ",\n")
+        fh.write("];\n")
+
+    by_cat = {}
+    for e in entries:
+        by_cat[e.get("category", "other")] = by_cat.get(e.get("category", "other"), 0) + 1
+    print(f"\nWrote assets/works.js  -  {len(entries)} work(s).")
+    for cat, n in sorted(by_cat.items()):
+        print(f"    {cat:<16} {n}")
+    if not entries:
+        print("(No images in assets/works/ yet - the page will show the demo art.)")
+
+
+if __name__ == "__main__":
+    tidy()
+    optimise()
+    write(scan())
