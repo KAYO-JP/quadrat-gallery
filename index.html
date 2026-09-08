@@ -99,6 +99,13 @@
   .work.is-fav .work__fav{ opacity:1; transform:scale(1); }
   .work.is-fav .work__fav{ background:var(--ink); color:var(--mat); }
 
+  .work__new{
+    position:absolute; top:5px; left:5px; z-index:3; pointer-events:none;
+    font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--mat); background:var(--ink);
+    padding:3px 6px 2px; border-radius:2px;
+  }
+
   .work__cap{
     position:absolute; left:50%; top:calc(100% + 12px);
     width:max(180px, calc(var(--art) + 60px));
@@ -137,6 +144,9 @@
   .chip:focus-visible{ outline:2px solid var(--ring); outline-offset:1px; }
   .filterrow.sub .chip{ font-size:9px; color:var(--muted); }
   .filterrow.sub .chip[aria-pressed="true"]{ color:var(--ink); }
+  .chip--new{ color:var(--ink); }
+  .chip--new::before{ content:"●"; font-size:6px; vertical-align:middle; margin-right:5px; }
+  .chip--new[aria-pressed="true"]{ background:var(--ink); color:var(--mat); }
 
   .status{
     position:fixed; right:24px; top:22px; z-index:31;
@@ -420,6 +430,7 @@
       w: p.w || "", h: p.h || "",
       family: p.family || null,
       cutout: !!p.cutout,
+      added: p.added || null,   // "YYYY-MM-DD" stamped by build.command on newly-added files
     };
   }
 
@@ -433,8 +444,13 @@
           year: category === "postcards" ? 2021 + (w.seed % 6) : null,
           series: category === "mochimono" ? (w.seed % 2) + 1 : null,
           medium: MEDIA[w.seed % MEDIA.length], h, w:wd, src:null, fav:false, el:null,
+          added: i < 6 ? "2026-09-08" : null,
         };
       });
+
+  // "NEW" = the most recently added batch (stays until a newer batch is built in)
+  const NEW_STAMP = WORKS.reduce((m, w) => (w.added && w.added > m) ? w.added : m, "");
+  WORKS.forEach(w => { w.isNew = !!(NEW_STAMP && w.added === NEW_STAMP); });
 
   document.getElementById("brandSub").textContent = USING_IMAGES ? "" : "demo";
   if (HOME) {
@@ -553,15 +569,16 @@
 
   WORKS.forEach(work => {
     const el = document.createElement("div");
-    el.className = "work is-hidden" + (work.cutout ? " work--cutout" : "");
+    el.className = "work is-hidden" + (work.cutout ? " work--cutout" : "") + (work.isNew ? " is-new" : "");
     el.style.setProperty("--art", (innerWidth < 760 ? 128 : 168) + "px");
     const meta = [work.artist, work.year || (work.series && "MOCHIMONO " + work.series)].filter(Boolean).join("  ·  ");
-    const aria = [work.title, work.artist && ("by " + work.artist), work.year].filter(Boolean).join(", ");
+    const aria = [work.isNew && "New.", work.title, work.artist && ("by " + work.artist), work.year].filter(Boolean).join(", ");
     el.innerHTML =
       '<button class="work__btn" aria-label="' + aria.replace(/"/g, "") + '. Open detail.">' +
         '<span class="work__frame">' +
           (work.src ? '<img alt="' + work.title.replace(/"/g, "") + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
+      (work.isNew ? '<span class="work__new">New</span>' : '') +
       '<button class="work__fav" aria-label="Save ' + work.title.replace(/"/g, "") + ' to favourites">&#9825;</button>' +
       '<div class="work__cap"><div class="t">' + work.title + '</div>' +
         (meta ? '<div class="m">' + meta + '</div>' : '') + '</div>';
@@ -721,7 +738,8 @@
   function listBefore(skip) {
     let l = order.map(id => WORKS[id]);
     if (savedOnly) l = l.filter(w => w.fav);
-    if (skip !== "cat" && activeCat) l = l.filter(w => w.category === activeCat);
+    if (skip !== "cat" && activeCat === "__new__") l = l.filter(w => w.isNew);
+    else if (skip !== "cat" && activeCat) l = l.filter(w => w.category === activeCat);
     if (skip !== "series" && activeSeries) l = l.filter(w => w.series === activeSeries);
     if (skip !== "year" && activeYear) l = l.filter(w => w.year === activeYear);
     if (skip !== "family" && activeFamily) l = l.filter(w => w.family === activeFamily);
@@ -730,7 +748,8 @@
   const currentList = () => listBefore(null);
 
   function sanitize() {
-    if (activeCat && !WORKS.some(w => w.category === activeCat)) activeCat = null;
+    if (activeCat === "__new__" && !WORKS.some(w => w.isNew)) activeCat = null;
+    else if (activeCat && activeCat !== "__new__" && !WORKS.some(w => w.category === activeCat)) activeCat = null;
     if (activeSeries && activeCat !== "mochimono") activeSeries = null;
     const yPool = activeCat ? WORKS.filter(w => w.category === activeCat) : WORKS;
     if (activeYear && !yPool.some(w => w.year === activeYear)) activeYear = null;
@@ -748,8 +767,16 @@
 
   function buildCats() {
     const present = CAT_ORDER.filter(c => WORKS.some(w => w.category === c));
+    const hasNew = WORKS.some(w => w.isNew);
     catsRow.innerHTML = "";
-    if (present.length < 2) return;
+    if (present.length < 2 && !hasNew) return;
+    if (hasNew) {
+      chip(catsRow, "New", activeCat === "__new__", () => {
+        activeCat = activeCat === "__new__" ? null : "__new__";
+        activeYear = null; activeSeries = null; applyFilter(true);
+      });
+      catsRow.firstChild.classList.add("chip--new");
+    }
     chip(catsRow, "All", activeCat === null, () => {
       activeCat = null; activeYear = null; activeSeries = null; applyFilter(true);
     });
@@ -762,6 +789,7 @@
 
   function buildSubrow() {
     subRow.innerHTML = "";
+    if (activeCat === "__new__") { subRow.hidden = true; return; }
     if (activeCat === "mochimono") {
       const ss = [...new Set(WORKS.filter(w => w.category === "mochimono" && w.series).map(w => w.series))].sort();
       if (ss.length > 1) {
@@ -835,7 +863,7 @@
     const list = currentList();
     buildCats(); buildSubrow(); buildArc();
     const bits = [];
-    if (activeCat) bits.push(CAT_LABEL[activeCat]);
+    if (activeCat) bits.push(activeCat === "__new__" ? "new" : CAT_LABEL[activeCat]);
     if (activeSeries) bits.push("no. " + activeSeries);
     if (activeYear) bits.push(activeYear);
     if (activeFamily) bits.push((FAMILIES.find(f => f.id === activeFamily) || {}).label);
@@ -864,6 +892,7 @@
   function openLightbox(work) {
     lbWork = work; lastFocus = document.activeElement;
     const eyebrow = [
+      work.isNew ? "NEW" : "",
       CAT_LABEL[work.category],
       work.series ? "No. " + work.series : "",
       work.year || "",

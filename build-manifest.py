@@ -22,6 +22,7 @@ Run by double-clicking  build.command  (or:  python3 build-manifest.py ).
 """
 
 import csv
+import datetime
 import json
 import os
 import re
@@ -139,6 +140,19 @@ def read_csv_map(path, value_col):
     return out
 
 
+def read_prev_added():
+    """{file -> "YYYY-MM-DD" or None} from the existing works.js, or None on first build."""
+    if not os.path.isfile(OUT):
+        return None
+    try:
+        txt = open(OUT, encoding="utf-8").read()
+        i, j = txt.index("["), txt.rindex("]")
+        arr = re.sub(r",(\s*])", r"\1", txt[i:j + 1])
+        return {e["file"]: e.get("added") for e in json.loads(arr) if "file" in e}
+    except Exception:
+        return {}
+
+
 def read_meta():
     rows = {}
     if not os.path.isfile(META):
@@ -211,6 +225,22 @@ def scan():
                 pass
         if str(m.get("cutout", "")).lower() in ("1", "true", "yes", "y"):
             e["cutout"] = True
+
+    # "NEW" badge: stamp the date a file first appeared; carry old stamps forward.
+    prev = read_prev_added()
+    today = datetime.date.today().isoformat()
+    new_count = 0
+    for e in entries:
+        if prev is None:                       # first build ever — nothing is new
+            continue
+        if e["file"] in prev:
+            if prev[e["file"]]:
+                e["added"] = prev[e["file"]]
+        else:
+            e["added"] = today
+            new_count += 1
+    if new_count:
+        print(f"  {new_count} new file(s) stamped {today} (NEW badge).")
 
     entries.sort(key=lambda x: (x.get("category", ""), x.get("year", 0),
                                 x.get("series", 0), x["file"]))
