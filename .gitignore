@@ -9,3 +9,6 @@ assets/_originals/
 # editors / temp
 *.swp
 *~
+
+# assembled deploy bundle
+_site/
