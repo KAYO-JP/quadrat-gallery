@@ -1,6 +1,6 @@
 #!/bin/bash
 # Double-click to assemble the deployable site into  _site/  .
-# Then upload the CONTENTS of _site/ to  kayo39.sakura.ne.jp/quadrat/ .
+# Then upload the CONTENTS of _site/ to  kayo39.sakura.ne.jp/quadrat-gallery/ .
 cd "$(dirname "$0")" || exit 1
 
 rm -rf _site
@@ -14,8 +14,8 @@ echo
 echo "  _site/ ready — $(du -sh _site | cut -f1)"
 echo "  files: $(find _site -type f | wc -l | tr -d ' ')"
 echo
-echo "  Upload the CONTENTS of _site/  ->  kayo39.sakura.ne.jp/quadrat/"
-echo "  (index.html goes at /quadrat/index.html, images at /quadrat/assets/works/...)"
+echo "  Upload the CONTENTS of _site/  ->  kayo39.sakura.ne.jp/quadrat-gallery/"
+echo "  (index.html goes at /quadrat-gallery/index.html, images at /quadrat-gallery/assets/works/...)"
 echo
-echo "  Tip: download the current /quadrat/ as a backup before overwriting."
+echo "  Tip: download the current /quadrat-gallery/ as a backup before overwriting."
 echo

@@ -108,10 +108,10 @@ QUADRAT — gallery canvas
 ■ QUADRATサイトへの組み込み・公開
 
   顔ページの「GALLERY（目）」のリンク先は既に
-      https://kayo39.sakura.ne.jp/quadrat/
+      https://kayo39.sakura.ne.jp/quadrat-gallery/
   なので、そのフォルダにこの中身を置けば顔サイト側の変更は不要。
 
-  さくらに FTP でアップロードするもの（/quadrat/ の直下）:
+  さくらに FTP でアップロードするもの（/quadrat-gallery/ の直下）:
       index.html
       assets/works/        （71MB。これが表示画像）
       assets/works.js
@@ -119,7 +119,7 @@ QUADRAT — gallery canvas
       assets/_originals/ , build.command , build-manifest.py ,
       families.csv , meta.csv , README.txt
 
-  ・パスは全部相対なので、置き場所（/quadrat/ でも別サブフォルダでも）を選ばない。
+  ・パスは全部相対なので、置き場所（/quadrat-gallery/ でも別サブフォルダでも）を選ばない。
   ・顔ページに戻るリンクを出したいときは index.html 冒頭の
       const HOME = "";
     に顔サイトのURL（例 "https://kayo39.sakura.ne.jp/"）を入れると、
