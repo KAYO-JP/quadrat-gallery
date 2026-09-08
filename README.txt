@@ -39,21 +39,35 @@ QUADRAT — gallery canvas
   ・ファイル名に nobg / nonebg / cutout が入っていると、額装なしで浮かせて表示
 
 
-■ 追加のしかた（300枚でもこれだけ）
+■ 追加のしかた（新しいポストカードを足して公開するまで）
 
-  1. 原本を assets/_originals/ の該当フォルダに入れる
-     （例: _originals/postcards/2024/ に2024年のポストカードを全部）
-     ※ フォルダが無ければ作ってOK。同じ階層を works/ にも自動でミラー
+  1. 原本を assets/_originals/postcards/<年>/ に入れる
+     （例: 2026年ぶんは _originals/postcards/2026/ 。フォルダが無ければ作る）
+     ※ 他カテゴリも同様に _originals/<カテゴリ>/ へ
 
   2. build.command をダブルクリック
      → _originals/ の画像を長辺1000px・JPEG(q78) に変換して works/ へ
      → works/ を全スキャンして works.js を生成
-     （原本を使わず、軽くした画像を直接 works/ に置いてもよい）
+     → 前回から増えたファイルに今日の日付が付き「NEW」バッジ対象になる
+       （前回のNEWは自動で外れる。"N new file(s) stamped ..." と出れば成功）
 
-  3. ローカルサーバー経由で index.html を開いて確認
-       cd ~/Desktop/quadrat-gallery
-       python3 -m http.server 8000
-       → http://localhost:8000
+  3. publish.command をダブルクリック
+     → 公開用ファイルだけを _site/ に組み立てる
+
+  4. FTPで _site/ の中身を kayo39.sakura.ne.jp/quadrat-gallery/ に上書きアップロード
+
+  5. https://kayo39.sakura.ne.jp/quadrat-gallery/ で確認
+     （新作に NEW バッジ／上のフィルターに「● New」）
+
+  ローカル確認したいとき（任意）:
+       cd ~/Desktop/deploy/quadrat-gallery
+       python3 -m http.server 8000  →  http://localhost:8000
+
+  ■ NEW バッジの仕様
+    - build.command 実行時、前回の works.js に無かったファイル = 新規、として日付を記録
+    - ギャラリーは「いちばん新しい日付のバッチ」にだけ NEW を表示
+    - 次に追加して build すると NEW は自動でそちらへ移る
+    - 追加なしで build を再実行しても NEW は消えない
 
 
 ■ タイトル・作家名などを付けたい（任意）
