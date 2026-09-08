@@ -39,6 +39,7 @@
   }
 
   *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
   html,body{ height:100%; }
   body{
     margin:0; background:var(--paper); color:var(--ink);
@@ -195,14 +196,15 @@
     transform:scale(.96); transition:transform .34s cubic-bezier(.16,1,.3,1);
   }
   .lb.open .lb__card{ transform:scale(1); }
+  .lb__text{ max-width:320px; }
   .lb__art{ background:var(--mat); padding:20px; box-shadow:var(--lift-shadow); flex:0 0 auto; }
   .lb__art canvas{ display:block; width:min(46vw,420px); height:min(46vw,420px); }
   .lb__art img{ display:block; width:min(46vw,440px); height:auto; max-height:68vh; }
   .lb__art--cutout{ background:none; box-shadow:none; padding:0; }
   .lb__art--cutout img{ filter:drop-shadow(0 18px 34px rgba(29,28,24,.22)); }
+  .lb__head .k{ font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+  .lb__head h2{ margin:.5em 0 .15em; font-size:22px; font-weight:500; line-height:1.2; letter-spacing:.02em; color:var(--ink); text-wrap:balance; }
   .lb__meta{ max-width:320px; }
-  .lb__meta .k{ font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
-  .lb__meta h2{ margin:.5em 0 .15em; font-size:22px; font-weight:500; line-height:1.2; letter-spacing:.02em; color:var(--ink); text-wrap:balance; }
   .lb__meta .artist{ font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
   .lb__meta dl{ margin:24px 0 0; display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:12px; color:var(--ink); }
   .lb__meta dt{ color:var(--muted); font-size:9px; letter-spacing:.16em; text-transform:uppercase; align-self:center; }
@@ -232,9 +234,18 @@
     .filterrow{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .filterrow::-webkit-scrollbar{ display:none; }
     .chip{ font-size:9px; padding:4px 7px; white-space:nowrap; }
-    .lb__card{ flex-direction:column; gap:20px; padding:22px; }
-    .lb__art canvas{ width:min(72vw,320px); height:min(72vw,320px); }
-    .lb__art img{ width:min(78vw,340px); max-height:52vh; }
+    .lb{ place-items:start center; overflow-y:auto; }
+    .lb__close{ display:none; }                     /* hidden on mobile — tap the photo to close */
+    .lb__card{ flex-direction:column; align-items:center; gap:14px; padding:26px 16px; margin:auto; }
+    .lb__text{ display:contents; }                  /* title above the photo, details below */
+    .lb__head{ order:1; text-align:center; max-width:88vw; }
+    .lb__head h2{ margin:.35em 0 0; font-size:20px; }
+    .lb__art{ order:2; padding:12px; max-width:88vw; cursor:pointer; }
+    .lb__art canvas{ width:min(64vw,300px); height:min(64vw,300px); }
+    .lb__art img{ width:auto; max-width:calc(88vw - 24px); max-height:46vh; }
+    .lb__meta{ order:3; align-self:stretch; max-width:none; }
+    .lb__meta dl{ margin-top:18px; }
+    .lb__note{ margin-top:18px; }
     .hint{ bottom:118px; }
   }
 
@@ -269,17 +280,21 @@
   <button class="lb__close" id="lbClose" aria-label="Close">&#10005;</button>
   <div class="lb__card">
     <div class="lb__art"><canvas id="lbCanvas"></canvas><img id="lbImg" alt="" hidden></div>
-    <div class="lb__meta">
-      <div class="k" id="lbFamily"></div>
-      <h2 id="lbTitle"></h2>
-      <div class="artist" id="lbArtist"></div>
-      <dl>
-        <dt>Year</dt><dd id="lbYear"></dd>
-        <dt>Medium</dt><dd id="lbMedium"></dd>
-        <dt>Size</dt><dd id="lbSize"></dd>
-      </dl>
-      <button class="lb__fav" id="lbFav" aria-pressed="false"><span>&#9825;</span> Save to favourites</button>
-      <p class="lb__note" id="lbNote"></p>
+    <div class="lb__text">
+      <div class="lb__head">
+        <div class="k" id="lbFamily"></div>
+        <h2 id="lbTitle"></h2>
+      </div>
+      <div class="lb__meta">
+        <div class="artist" id="lbArtist"></div>
+        <dl>
+          <dt>Year</dt><dd id="lbYear"></dd>
+          <dt>Medium</dt><dd id="lbMedium"></dd>
+          <dt>Size</dt><dd id="lbSize"></dd>
+        </dl>
+        <button class="lb__fav" id="lbFav" aria-pressed="false"><span>&#9825;</span> Save to favourites</button>
+        <p class="lb__note" id="lbNote"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -878,6 +893,8 @@
   lbClose.addEventListener("click", closeLightbox);
   lbFav.addEventListener("click", () => { if (lbWork) toggleFav(lbWork); });
   lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+  // mobile: the ✕ is hidden — tap the artwork to dismiss
+  lbImg.parentElement.addEventListener("click", () => { if (innerWidth < 760) closeLightbox(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("open")) closeLightbox(); });
 
   /* ---------------- go ---------------- */
