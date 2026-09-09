@@ -6,7 +6,7 @@ cd "$(dirname "$0")" || exit 1
 rm -rf _site
 mkdir -p _site/assets
 cp index.html _site/
-cp assets/works.js _site/assets/
+cp assets/works.js assets/favicon-48.png assets/favicon-512.png assets/apple-touch-icon.png _site/assets/
 rsync -a --delete assets/works/ _site/assets/works/
 find _site -name '.DS_Store' -delete
 printf 'AddType image/webp .webp\n' > _site/.htaccess
