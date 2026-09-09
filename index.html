@@ -87,17 +87,6 @@
     display:block; width:var(--art); height:var(--art); object-fit:contain;
     transition:width .55s cubic-bezier(.16,1,.3,1), height .55s cubic-bezier(.16,1,.3,1);
   }
-  .work__fav{
-    position:absolute; top:4px; right:4px; width:30px; height:30px; border:0; border-radius:50%;
-    background:var(--mat); color:var(--ink); box-shadow:0 2px 8px rgba(29,28,24,.22);
-    display:grid; place-items:center; font-size:14px; line-height:1; cursor:pointer;
-    opacity:0; transform:scale(.7); transition:opacity .22s ease, transform .22s ease;
-  }
-  .work:hover .work__fav,
-  .work__btn:focus-visible + .work__fav,
-  .work__fav:focus-visible,
-  .work.is-fav .work__fav{ opacity:1; transform:scale(1); }
-  .work.is-fav .work__fav{ background:var(--ink); color:var(--mat); }
 
   .work__new{
     position:absolute; top:5px; left:5px; z-index:3; pointer-events:none;
@@ -154,18 +143,9 @@
     background:var(--paper); border-radius:999px; padding:4px 4px 4px 14px;
     box-shadow:0 0 0 1px rgba(29,28,24,.06);
   }
+  .status{ padding:6px 16px; }
   .status .count{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-variant-numeric:tabular-nums; }
   .status .count b{ color:var(--ink); font-weight:500; }
-  .fav-toggle{
-    border:1px solid var(--line); background:transparent; color:var(--ink);
-    border-radius:999px; padding:7px 13px 7px 11px; font:inherit;
-    font-size:10px; letter-spacing:.14em; text-transform:uppercase;
-    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
-    transition:background .2s ease, border-color .2s ease, color .2s ease;
-  }
-  .fav-toggle .hrt{ font-size:12px; }
-  .fav-toggle[aria-pressed="true"]{ background:var(--ink); color:var(--mat); border-color:var(--ink); }
-  .fav-toggle:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
 
   .hint{
     position:fixed; left:50%; bottom:26px; z-index:25; transform:translateX(-50%);
@@ -219,28 +199,26 @@
   .lb__meta dl{ margin:24px 0 0; display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:12px; color:var(--ink); }
   .lb__meta dt{ color:var(--muted); font-size:9px; letter-spacing:.16em; text-transform:uppercase; align-self:center; }
   .lb__meta dd{ margin:0; font-variant-numeric:tabular-nums; }
-  .lb__note{ margin-top:24px; font-size:10px; color:var(--muted); letter-spacing:.06em; border-top:1px solid var(--line); padding-top:12px; line-height:1.5; }
+  .lb__tag{
+    margin:22px 0 0; font-family:var(--ff);
+    font-size:12px; line-height:1.6; letter-spacing:.02em; color:var(--ink);
+  }
+  .lb__tag:empty{ display:none; }
+  .lb__note{ margin-top:22px; font-size:10px; color:var(--muted); letter-spacing:.06em; border-top:1px solid var(--line); padding-top:12px; line-height:1.5; }
   .lb__close{
     position:fixed; top:20px; right:22px; width:40px; height:40px; border-radius:50%;
     border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:15px; cursor:pointer;
   }
-  .lb__close:focus-visible,
-  .lb__fav:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
-  .lb__fav{
-    margin-top:20px; border:1px solid var(--line); background:transparent; color:var(--ink);
-    border-radius:999px; padding:9px 16px; font:inherit; font-size:10px;
-    letter-spacing:.14em; text-transform:uppercase; cursor:pointer; display:inline-flex; gap:8px;
-  }
-  .lb__fav[aria-pressed="true"]{ background:var(--ink); color:var(--mat); border-color:var(--ink); }
+  .lb__close:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
 
   @media (max-width:760px){
     .arc{ --R:210px; bottom:-96px; }
     .swatch{ width:28px; height:28px; margin:-14px 0 0 -14px; }
-    .brand .name{ font-size:15px; letter-spacing:.34em; }
+    .brand .name{ font-size:14px; letter-spacing:.3em; }
+    .brand .sub{ display:none; }
     .brand{ left:16px; }
-    .status{ right:14px; }
-    .status .count{ display:none; }
-    .filters{ left:14px; right:14px; top:52px; gap:4px; }
+    .status{ display:none; }            /* SP: hide the count so the filter chips get the full width */
+    .filters{ left:14px; right:14px; top:46px; gap:4px; }
     .filterrow{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
     .filterrow::-webkit-scrollbar{ display:none; }
     .chip{ font-size:9px; padding:4px 7px; white-space:nowrap; }
@@ -277,9 +255,6 @@
 
 <div class="status">
   <div class="count" id="count"></div>
-  <button class="fav-toggle" id="favToggle" aria-pressed="false">
-    <span class="hrt">&#9825;</span><span id="favCount">0</span>&nbsp;saved
-  </button>
 </div>
 
 <p class="hint" id="hint">drag to explore &middot; scroll to pan</p>
@@ -299,10 +274,9 @@
         <div class="artist" id="lbArtist"></div>
         <dl>
           <dt>Year</dt><dd id="lbYear"></dd>
-          <dt>Medium</dt><dd id="lbMedium"></dd>
-          <dt>Size</dt><dd id="lbSize"></dd>
+          <dt>Collection</dt><dd id="lbCollection"></dd>
         </dl>
-        <button class="lb__fav" id="lbFav" aria-pressed="false"><span>&#9825;</span> Save to favourites</button>
+        <p class="lb__tag" id="lbTag"></p>
         <p class="lb__note" id="lbNote"></p>
       </div>
     </div>
@@ -395,8 +369,6 @@
   };
 
   /* ---------------- demo dataset (shown when assets/works.js is absent) ---------------- */
-  const MEDIA = ["Acrylic on canvas","Oil on linen","Screenprint","Risograph, two colours",
-    "Gouache on board","Pigment print","Dyed cotton","Enamel on aluminium","Cut-paper collage","Woodblock print"];
   const DIMS = [[120,120],[90,120],[150,110],[80,100],[200,150],[62,84],[110,110],[132,96],[168,140],[104,146]];
   const D = (t,f,r,v,s) => ({ title:t, family:f, ramp:r, variant:v, seed:s });
   const DEMO = [
@@ -435,7 +407,7 @@
   }
 
   const WORKS = USING_IMAGES
-    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file, fav:false, el:null }; })
+    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file, el:null }; })
     : DEMO.map((w, i) => {
         const [h, wd] = DIMS[w.seed % DIMS.length];
         const category = CAT_ORDER[i % CAT_ORDER.length];
@@ -443,7 +415,7 @@
           ...w, id:i, category,
           year: category === "postcards" ? 2021 + (w.seed % 6) : null,
           series: category === "mochimono" ? (w.seed % 2) + 1 : null,
-          medium: MEDIA[w.seed % MEDIA.length], h, w:wd, src:null, fav:false, el:null,
+          h, w:wd, src:null, el:null,
           added: i < 6 ? "2026-09-08" : null,
         };
       });
@@ -579,7 +551,6 @@
           (work.src ? '<img alt="' + work.title.replace(/"/g, "") + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
       (work.isNew ? '<span class="work__new">New</span>' : '') +
-      '<button class="work__fav" aria-label="Save ' + work.title.replace(/"/g, "") + ' to favourites">&#9825;</button>' +
       '<div class="work__cap"><div class="t">' + work.title + '</div>' +
         (meta ? '<div class="m">' + meta + '</div>' : '') + '</div>';
     plane.appendChild(el);
@@ -609,7 +580,6 @@
       paint(el.querySelector("canvas"), work, BACK);
     }
     el.querySelector(".work__btn").addEventListener("click", () => { if (!panned) openLightbox(work); });
-    el.querySelector(".work__fav").addEventListener("click", e => { e.stopPropagation(); toggleFav(work); });
   });
 
   /* ---------------- layout ---------------- */
@@ -730,14 +700,13 @@
   setTimeout(dismissHint, 7000);
 
   /* ---------------- filter state ---------------- */
-  let activeCat = null, activeYear = null, activeSeries = null, activeFamily = null, savedOnly = false;
+  let activeCat = null, activeYear = null, activeSeries = null, activeFamily = null;
   const countEl = document.getElementById("count");
   const catsRow = document.getElementById("cats");
   const subRow = document.getElementById("subrow");
 
   function listBefore(skip) {
     let l = order.map(id => WORKS[id]);
-    if (savedOnly) l = l.filter(w => w.fav);
     if (skip !== "cat" && activeCat === "__new__") l = l.filter(w => w.isNew);
     else if (skip !== "cat" && activeCat) l = l.filter(w => w.category === activeCat);
     if (skip !== "series" && activeSeries) l = l.filter(w => w.series === activeSeries);
@@ -838,25 +807,6 @@
     });
   }
 
-  /* ---------------- favourites ---------------- */
-  const favToggle = document.getElementById("favToggle");
-  const favCountEl = document.getElementById("favCount");
-  function refreshFavCount() { favCountEl.textContent = WORKS.filter(w => w.fav).length; }
-  function toggleFav(work) {
-    work.fav = !work.fav;
-    work.el.classList.toggle("is-fav", work.fav);
-    if (lbWork === work) syncLbFav();
-    refreshFavCount();
-    if (savedOnly) applyFilter(true);
-  }
-  favToggle.addEventListener("click", () => {
-    userTouched = true;
-    if (!savedOnly && !WORKS.some(w => w.fav)) return;
-    savedOnly = !savedOnly;
-    favToggle.setAttribute("aria-pressed", String(savedOnly));
-    applyFilter(true);
-  });
-
   /* ---------------- apply ---------------- */
   function applyFilter(animateCentre) {
     sanitize();
@@ -867,10 +817,9 @@
     if (activeSeries) bits.push("no. " + activeSeries);
     if (activeYear) bits.push(activeYear);
     if (activeFamily) bits.push((FAMILIES.find(f => f.id === activeFamily) || {}).label);
-    if (savedOnly) bits.push("saved");
     countEl.innerHTML = "<b>" + list.length + "</b> " + (list.length === 1 ? "work" : "works")
       + (bits.length ? " &middot; " + bits.join(" &middot; ") : "");
-    const filtered = !!(activeCat || activeYear || activeSeries || activeFamily || savedOnly);
+    const filtered = !!(activeCat || activeYear || activeSeries || activeFamily);
     layout(list, filtered);
     reveal(list);
     requestAnimationFrame(() => centreBounds(animateCentre));
@@ -881,14 +830,10 @@
   const lbCanvas = document.getElementById("lbCanvas");
   const lbImg = document.getElementById("lbImg");
   const lbClose = document.getElementById("lbClose");
-  const lbFav = document.getElementById("lbFav");
   let lbWork = null, lastFocus = null;
 
-  function syncLbFav() {
-    const on = lbWork && lbWork.fav;
-    lbFav.setAttribute("aria-pressed", String(!!on));
-    lbFav.innerHTML = on ? "<span>&#9829;</span> Saved" : "<span>&#9825;</span> Save to favourites";
-  }
+  const MINIPOSTER_TAG = "“Miniposter” — mass-produced by human hands.";
+
   function openLightbox(work) {
     lbWork = work; lastFocus = document.activeElement;
     const eyebrow = [
@@ -901,8 +846,8 @@
     document.getElementById("lbTitle").textContent = work.title;
     document.getElementById("lbArtist").textContent = work.artist || "";
     document.getElementById("lbYear").textContent = work.year || "—";
-    document.getElementById("lbMedium").textContent = work.medium || "—";
-    document.getElementById("lbSize").textContent = (work.h && work.w) ? (work.h + " × " + work.w + " cm") : "—";
+    document.getElementById("lbCollection").textContent = CAT_LABEL[work.category] || "—";
+    document.getElementById("lbTag").textContent = work.category === "postcards" ? MINIPOSTER_TAG : "";
     lbImg.parentElement.classList.toggle("lb__art--cutout", !!work.cutout);
     if (work.src) {
       lbCanvas.hidden = true; lbImg.hidden = false;
@@ -911,7 +856,6 @@
       lbImg.hidden = true; lbCanvas.hidden = false;
       paint(lbCanvas, work, 520);
     }
-    syncLbFav();
     lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
     lbClose.focus();
   }
@@ -920,7 +864,6 @@
     lbWork = null; if (lastFocus) lastFocus.focus();
   }
   lbClose.addEventListener("click", closeLightbox);
-  lbFav.addEventListener("click", () => { if (lbWork) toggleFav(lbWork); });
   lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
   // mobile: the ✕ is hidden — tap the artwork to dismiss
   lbImg.parentElement.addEventListener("click", () => { if (innerWidth < 760) closeLightbox(); });
@@ -937,7 +880,6 @@
     }, 220);
   });
 
-  refreshFavCount();
   applyFilter(false);
   requestAnimationFrame(() => requestAnimationFrame(() => plane.classList.remove("booting")));
 })();
