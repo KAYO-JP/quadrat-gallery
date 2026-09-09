@@ -89,6 +89,19 @@ QUADRAT — gallery canvas
     動くが、気になるなら _ に置換して build.command を再実行
 
 
+
+■ 透過画像（cutout）について
+
+  背景が透過している画像（ポストカード等）は、build.command が
+  「透明部分を自動トリミング → WebP化 → 額なしで浮かせて表示」する。
+  写真（a4 / canvas / mochimono 等・透過なし）はこれまで通り額装JPEG。
+
+  ・WebP変換には cwebp が必要（`brew install webp` 済み）
+    入っていないと透過画像はスキップされ、注意が表示される
+  ・works/ 合計サイズ ≈ 38MB（786枚がWebP・1枚 20〜50KB）
+  ・index.html の works.js?v=... は build のたびに自動更新される
+    （キャッシュ対策。再アップロード後に古い一覧が出ない）
+
 ■ 色分けについて
 
   下の色アークの色は build 時に確定して works.js に焼き込まれる。
