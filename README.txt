@@ -46,7 +46,7 @@ QUADRAT — gallery canvas
      ※ 他カテゴリも同様に _originals/<カテゴリ>/ へ
 
   2. build.command をダブルクリック
-     → _originals/ の画像を長辺1000px・JPEG(q78) に変換して works/ へ
+     → 透過画像は トリミング＋WebP＋額なし、写真は 長辺1000px JPEG に変換して works/ へ
      → works/ を全スキャンして works.js を生成
      → 前回から増えたファイルに今日の日付が付き「NEW」バッジ対象になる
        （前回のNEWは自動で外れる。"N new file(s) stamped ..." と出れば成功）
@@ -127,7 +127,6 @@ QUADRAT — gallery canvas
   その下の年 / No.1・No.2      さらに絞り込み（Postcards選択時＝年、MOCHIMONO＝1/2）
   下の色アーク                 いま表示中のものを色で絞り込み
   作品クリック                 拡大＋情報
-  ♡ / SAVED                    お気に入り登録・絞り込み
 
   ※ カテゴリ・年・色は自由に重ねがけできる。全部解除で「1枚の大きなキャンバス」に戻る。
 
@@ -140,7 +139,7 @@ QUADRAT — gallery canvas
 
   さくらに FTP でアップロードするもの（/quadrat-gallery/ の直下）:
       index.html
-      assets/works/        （71MB。これが表示画像）
+      assets/works/        （約38MB。これが表示画像）
       assets/works.js
   不要（アップしなくてよい）:
       assets/_originals/ , build.command , build-manifest.py ,
