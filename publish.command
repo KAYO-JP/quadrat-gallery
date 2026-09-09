@@ -9,6 +9,7 @@ cp index.html _site/
 cp assets/works.js _site/assets/
 rsync -a --delete assets/works/ _site/assets/works/
 find _site -name '.DS_Store' -delete
+printf 'AddType image/webp .webp\n' > _site/.htaccess
 
 echo
 echo "  _site/ ready — $(du -sh _site | cut -f1)"

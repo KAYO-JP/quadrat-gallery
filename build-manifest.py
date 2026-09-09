@@ -26,7 +26,9 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import unicodedata
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -35,10 +37,19 @@ WORKS = os.path.join(ROOT, "assets", "works")
 META = os.path.join(ROOT, "assets", "meta.csv")
 FAMILIES = os.path.join(ROOT, "assets", "families.csv")
 OUT = os.path.join(ROOT, "assets", "works.js")
+TRIM_SWIFT = os.path.join(ROOT, "trim.swift")
+TRIM_BIN = os.path.join(ROOT, "bin", "trim")
 
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
-MAX_EDGE = 1000
+SRC_EXTS = EXTS
+
+MAX_EDGE = 1000          # opaque photos -> jpeg, long edge
 JPEG_QUALITY = 78
+TRIM_EDGE = 1000         # transparent works -> trimmed + webp, long edge
+WEBP_QUALITY = 72
+ALPHA_THRESHOLD = 8      # alpha <= this counts as fully transparent when trimming
+
+CWEBP = shutil.which("cwebp")   # None until `brew install webp`
 DATE_PREFIX_RE = re.compile(r"^\d{4}([-_]\d{1,2}){0,2}[-_ ]*")
 NOISE_RE = re.compile(
     r"(?i)(no-?ne?bg|nobg|cut-?out|vector|リサイズ|サイズ変更済み|\d{3,4}x\d{3,4})")
@@ -66,62 +77,125 @@ def slug(stem):
     return s or "img"
 
 
-def web_name(name):
-    return slug(os.path.splitext(name)[0]) + ".jpg"
+def has_alpha(path):
+    try:
+        r = subprocess.run(["sips", "-g", "hasAlpha", path],
+                           capture_output=True, text=True)
+        return "hasAlpha: yes" in r.stdout
+    except Exception:
+        return False
 
 
-def web_dst(rel):
-    d = os.path.dirname(rel)
-    return os.path.join(WORKS, d, web_name(os.path.basename(rel))) if d \
-        else os.path.join(WORKS, web_name(rel))
+def web_name(name, alpha=False):
+    return slug(os.path.splitext(name)[0]) + (".webp" if alpha else ".jpg")
+
+
+def web_dst(rel, alpha=False):
+    d, b = os.path.dirname(rel), os.path.basename(rel)
+    return os.path.join(WORKS, d, web_name(b, alpha)) if d else os.path.join(WORKS, web_name(b, alpha))
 
 
 def tidy():
-    """Rename any already-built file with spaces / non-ASCII to a url-safe name."""
+    """Url-safe existing filenames (keep the extension)."""
     renamed = 0
     for base, _dirs, files in os.walk(WORKS):
         for name in list(files):
             if not is_img(name):
                 continue
-            want = web_name(name)
+            stem, ext = os.path.splitext(name)
+            want = slug(stem) + ext.lower()
             if want == name:
                 continue
-            src = os.path.join(base, name)
-            dst = os.path.join(base, want)
-            n, stem, ext = 2, os.path.splitext(want)[0], os.path.splitext(want)[1]
+            src, dst = os.path.join(base, name), os.path.join(base, want)
+            n, ws = 2, slug(stem)
             while os.path.exists(dst) and os.path.abspath(dst) != os.path.abspath(src):
-                dst = os.path.join(base, f"{stem}-{n}{ext}"); n += 1
+                dst = os.path.join(base, f"{ws}-{n}{ext.lower()}"); n += 1
             os.rename(src, dst)
             renamed += 1
     if renamed:
         print(f"Renamed {renamed} file(s) to url-safe names.")
 
 
+def build_trim_bin():
+    if os.path.isfile(TRIM_BIN) and os.path.getmtime(TRIM_BIN) >= os.path.getmtime(TRIM_SWIFT):
+        return True
+    os.makedirs(os.path.dirname(TRIM_BIN), exist_ok=True)
+    r = subprocess.run(["swiftc", "-O", TRIM_SWIFT, "-o", TRIM_BIN],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print("  could not compile trim.swift:\n" + r.stderr)
+        return False
+    return True
+
+
 def optimise():
     if not os.path.isdir(ORIGINALS):
         return
-    jobs = []
+    jpeg_jobs, webp_jobs = [], []       # (src, dst, rel)
     for base, _dirs, files in os.walk(ORIGINALS):
         for name in files:
             if not is_img(name):
                 continue
             src = os.path.join(base, name)
             rel = os.path.relpath(src, ORIGINALS)
-            dst = web_dst(rel)
-            if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
-                continue
-            jobs.append((src, dst, rel))
-    if not jobs:
-        return
-    print(f"Optimising {len(jobs)} new image(s) from assets/_originals/ ...")
-    for i, (src, dst, rel) in enumerate(jobs, 1):
+            jpgd, webpd = web_dst(rel, False), web_dst(rel, True)
+            cur = webpd if os.path.exists(webpd) else (jpgd if os.path.exists(jpgd) else None)
+            alpha = None
+            if cur and os.path.getmtime(cur) >= os.path.getmtime(src):
+                if cur == webpd or not CWEBP:
+                    continue                       # up to date (skip alpha probe)
+                alpha = has_alpha(src)             # a .jpg that might need to become .webp
+                if not alpha:
+                    continue
+            if alpha is None:
+                alpha = has_alpha(src)
+            dst = web_dst(rel, alpha)
+            (webp_jobs if alpha else jpeg_jobs).append((src, dst, rel))
+
+    def drop_other(dst):
+        stem = os.path.splitext(dst)[0]
+        for ext in (".jpg", ".webp", ".png"):
+            o = stem + ext
+            if o != dst and os.path.exists(o):
+                os.remove(o)
+
+    for i, (src, dst, rel) in enumerate(jpeg_jobs, 1):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         r = subprocess.run(
             ["sips", "-s", "format", "jpeg", "-s", "formatOptions", str(JPEG_QUALITY),
              "-Z", str(MAX_EDGE), src, "--out", dst],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-        print(f"  [{i}/{len(jobs)}] {rel}  ({'ok' if r.returncode == 0 else 'FAILED'})")
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if r.returncode == 0:
+            drop_other(dst)
+        print(f"  jpeg [{i}/{len(jpeg_jobs)}] {rel}  ({'ok' if r.returncode == 0 else 'FAILED'})")
+
+    if webp_jobs:
+        if not CWEBP:
+            print(f"\n  ⚠  {len(webp_jobs)} transparent image(s) need WebP but `cwebp` is not installed.")
+            print("     Run:  brew install webp   then re-run build.command\n")
+        elif build_trim_bin():
+            print(f"  trimming + WebP for {len(webp_jobs)} transparent image(s) ...")
+            with tempfile.TemporaryDirectory() as tmp:
+                pairs, tmp_map = [], []
+                for src, dst, rel in webp_jobs:
+                    tpng = os.path.join(tmp, slug(os.path.splitext(rel.replace("/", "_"))[0]) + ".png")
+                    pairs += [src, tpng]
+                    tmp_map.append((tpng, dst))
+                subprocess.run([TRIM_BIN, str(TRIM_EDGE), str(ALPHA_THRESHOLD)],
+                               input="\n".join(pairs), text=True)
+                ok = 0
+                for tpng, dst in tmp_map:
+                    if not os.path.exists(tpng):
+                        continue
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    r = subprocess.run(
+                        [CWEBP, "-quiet", "-q", str(WEBP_QUALITY), "-alpha_q", "100",
+                         "-metadata", "none", tpng, "-o", dst],
+                        capture_output=True, text=True)
+                    if r.returncode == 0:
+                        drop_other(dst)
+                        ok += 1
+                print(f"  WebP: {ok}/{len(webp_jobs)} written")
 
 
 def read_csv_map(path, value_col):
@@ -204,6 +278,8 @@ def scan():
                     e["year"] = int(seg)
                     break
             e["title"] = clean_title(name, e["category"], e.get("year"))
+            if name.lower().endswith((".webp", ".png")):   # transparent → float, no frame
+                e["cutout"] = True
             entries.append(e)
 
     fams = read_csv_map(FAMILIES, "family")

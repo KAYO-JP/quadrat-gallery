@@ -12,3 +12,6 @@ assets/_originals/
 
 # assembled deploy bundle
 _site/
+
+# compiled helper (rebuilt by build.command via swiftc)
+bin/
