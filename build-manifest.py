@@ -49,7 +49,9 @@ TRIM_EDGE = 1000         # transparent works -> trimmed + webp, long edge
 WEBP_QUALITY = 72
 ALPHA_THRESHOLD = 8      # alpha <= this counts as fully transparent when trimming
 
-CWEBP = shutil.which("cwebp")   # None until `brew install webp`
+CWEBP = shutil.which("cwebp") or next(
+    (p for p in ("/usr/local/bin/cwebp", "/opt/homebrew/bin/cwebp") if os.path.exists(p)),
+    None)   # None until `brew install webp`
 DATE_PREFIX_RE = re.compile(r"^\d{4}([-_]\d{1,2}){0,2}[-_ ]*")
 NOISE_RE = re.compile(
     r"(?i)(no-?ne?bg|nobg|cut-?out|vector|リサイズ|サイズ変更済み|\d{3,4}x\d{3,4})")
@@ -332,6 +334,8 @@ def write(entries):
             fh.write("  " + json.dumps(e, ensure_ascii=False) + ",\n")
         fh.write("];\n")
 
+    bump_cache_buster()
+
     by_cat = {}
     for e in entries:
         by_cat[e.get("category", "other")] = by_cat.get(e.get("category", "other"), 0) + 1
@@ -340,6 +344,19 @@ def write(entries):
         print(f"    {cat:<16} {n}")
     if not entries:
         print("(No images in assets/works/ yet - the page will show the demo art.)")
+
+
+def bump_cache_buster():
+    """Point index.html at works.js?v=<hash> so browsers never show a stale list."""
+    idx = os.path.join(ROOT, "index.html")
+    if not os.path.isfile(idx):
+        return
+    import hashlib
+    h = hashlib.md5(open(OUT, "rb").read()).hexdigest()[:10]
+    html = open(idx, encoding="utf-8").read()
+    new = re.sub(r'(assets/works\.js\?v=)[^"\']*', r"\g<1>" + h, html)
+    if new != html:
+        open(idx, "w", encoding="utf-8").write(new)
 
 
 if __name__ == "__main__":
