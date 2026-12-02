@@ -1,7 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
 <meta charset="utf-8">
-<title>QUADRAT Gallery Canvas</title>
+<title>QUADRAT｜Gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A draggable gallery canvas for QUADRAT — pan across the works, narrow by category, year and colour.">
+<meta name="description" content="QUADRATの作品ギャラリー。ドラッグして作品の間を歩き、カテゴリ・年・色で絞り込めます。">
+<link rel="canonical" href="https://kayo39.jp/gallery/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QUADRAT">
+<meta property="og:title" content="QUADRAT｜Gallery">
+<meta property="og:description" content="QUADRATの作品ギャラリー。ドラッグして作品の間を歩き、カテゴリ・年・色で絞り込めます。">
+<meta property="og:url" content="https://kayo39.jp/gallery/">
+<meta property="og:image" content="https://kayo39.jp/quadrat/assets/ogp-hub.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kayo39.jp/quadrat/assets/ogp-hub.png">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -12,33 +26,33 @@
 <style>
   :root{
     --ff: "Futura", "Futura PT", "Century Gothic", "Jost", "Trebuchet MS", "Avenir Next", sans-serif;
-    --paper:#e9e7e0;
-    --paper-deep:#e2dfd6;
-    --ink:#1d1c1a;
-    --muted:#84817a;
-    --line:#d2cfc6;
-    --mat:#fbfaf6;
-    --chipsel: rgba(29,28,24,.08);
-    --frame-shadow: 0 6px 22px rgba(29,28,24,.12), 0 0 0 1px rgba(29,28,24,.05);
-    --lift-shadow: 0 16px 40px rgba(29,28,24,.20), 0 0 0 1px rgba(29,28,24,.06);
-    --ring:#1d1c1a;
-    --scrim: rgba(233,231,224,.80);
+    --paper:#ffffff;
+    --paper-deep:#ffffff;
+    --ink:#111111;
+    --muted:#666666;
+    --line:#d9d9d9;
+    --mat:#ffffff;
+    --chipsel: rgba(0,0,0,.08);
+    --frame-shadow: 0 6px 22px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.05);
+    --lift-shadow: 0 16px 40px rgba(0,0,0,.20), 0 0 0 1px rgba(0,0,0,.06);
+    --ring:#111111;
+    --scrim: rgba(255,255,255,.86);
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --paper:#1a1917; --paper-deep:#141311; --ink:#ece9e1; --muted:#8d8a82;
-      --line:#322f2b; --mat:#f3f1ea; --chipsel:rgba(236,233,225,.12);
+      --paper:#111111; --paper-deep:#000000; --ink:#f2f2f2; --muted:#8a8a8a;
+      --line:#2e2e2e; --mat:#fafafa; --chipsel:rgba(255,255,255,.12);
       --frame-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4);
       --lift-shadow: 0 18px 46px rgba(0,0,0,.62), 0 0 0 1px rgba(0,0,0,.4);
-      --ring:#ece9e1; --scrim: rgba(20,19,17,.82);
+      --ring:#f2f2f2; --scrim: rgba(17,17,17,.82);
     }
   }
   :root[data-theme="dark"]{
-    --paper:#1a1917; --paper-deep:#141311; --ink:#ece9e1; --muted:#8d8a82;
-    --line:#322f2b; --mat:#f3f1ea; --chipsel:rgba(236,233,225,.12);
+    --paper:#111111; --paper-deep:#000000; --ink:#f2f2f2; --muted:#8a8a8a;
+    --line:#2e2e2e; --mat:#fafafa; --chipsel:rgba(255,255,255,.12);
     --frame-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4);
     --lift-shadow: 0 18px 46px rgba(0,0,0,.62), 0 0 0 1px rgba(0,0,0,.4);
-    --ring:#ece9e1; --scrim: rgba(20,19,17,.82);
+    --ring:#f2f2f2; --scrim: rgba(17,17,17,.82);
   }
 
   *{ box-sizing:border-box; }
@@ -51,7 +65,7 @@
 
   /* ---------- stage / plane ---------- */
   #stage{
-    position:fixed; inset:0; cursor:grab; touch-action:none;
+    position:fixed; inset:0; cursor:grab; touch-action:pinch-zoom;
     background:radial-gradient(120% 90% at 50% 0%, var(--paper) 40%, var(--paper-deep) 100%);
   }
   #stage.dragging{ cursor:grabbing; }
@@ -59,7 +73,7 @@
 
   .work{
     position:absolute; top:0; left:0;
-    transform:translate3d(var(--tx,0),var(--ty,0),0);
+    transform:translate(var(--tx,0),var(--ty,0));
     transition:transform .72s cubic-bezier(.16,1,.3,1), opacity .45s ease;
     opacity:1;
   }
@@ -83,7 +97,7 @@
   .work--cutout .work__frame{ background:none; box-shadow:none; }
   .work--cutout .work__btn:hover .work__frame,
   .work--cutout .work__btn:focus-visible .work__frame{ box-shadow:none; }
-  .work--cutout .work__frame img{ filter:drop-shadow(0 12px 22px rgba(29,28,24,.18)); }
+  .work--cutout .work__frame img{ filter:drop-shadow(0 12px 22px rgba(0,0,0,.18)); }
   .work--cutout .work__btn:focus-visible .work__frame{ outline-offset:2px; }
   .work__frame canvas,
   .work__frame img{
@@ -94,7 +108,7 @@
   .work__new{
     position:absolute; top:5px; left:5px; z-index:3; pointer-events:none;
     font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--mat); background:var(--ink);
+    text-transform:uppercase; color:var(--paper); background:var(--ink);
     padding:3px 6px 2px; border-radius:2px;
   }
 
@@ -128,7 +142,7 @@
   .chip{
     pointer-events:auto; border:0; background:none; cursor:pointer; font:inherit;
     font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);
-    padding:4px 8px; border-radius:100px; line-height:1;
+    padding:8px 11px; min-height:32px; border-radius:100px; line-height:1;
     transition:color .18s ease, background .18s ease;
   }
   .chip:hover{ color:var(--ink); }
@@ -138,13 +152,13 @@
   .filterrow.sub .chip[aria-pressed="true"]{ color:var(--ink); }
   .chip--new{ color:var(--ink); }
   .chip--new::before{ content:"●"; font-size:6px; vertical-align:middle; margin-right:5px; }
-  .chip--new[aria-pressed="true"]{ background:var(--ink); color:var(--mat); }
+  .chip--new[aria-pressed="true"]{ background:var(--ink); color:var(--paper); }
 
   .status{
     position:fixed; right:24px; top:22px; z-index:31;
     display:flex; align-items:center; gap:14px;
     background:var(--paper); border-radius:999px; padding:4px 4px 4px 14px;
-    box-shadow:0 0 0 1px rgba(29,28,24,.06);
+    box-shadow:0 0 0 1px rgba(0,0,0,.06);
   }
   .status{ padding:6px 16px; }
   .status .count{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -157,11 +171,28 @@
   }
   .hint.gone{ opacity:0; }
 
+  .arcLabel{
+    position:fixed; left:50%; bottom:64px; z-index:29; transform:translateX(-50%);
+    font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink);
+    background:var(--paper); padding:3px 10px; border-radius:100px;
+    opacity:0; transition:opacity .15s ease; pointer-events:none; text-align:center;
+  }
+  .arcLabel.show{ opacity:1; }
+
+  .skiplink{
+    position:fixed; left:12px; top:-48px; z-index:70;
+    background:var(--ink); color:var(--paper); font-family:var(--ff);
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    padding:10px 16px; border-radius:6px; text-decoration:none;
+    transition:top .18s ease;
+  }
+  .skiplink:focus{ top:12px; }
+
   /* ---------- colour arc ---------- */
   .arc{ position:fixed; left:50%; bottom:-120px; width:2px; height:2px; --R:300px; transform:translateX(-50%); z-index:28; pointer-events:none; }
   .swatch{
-    position:absolute; left:0; top:0; width:34px; height:34px; margin:-17px 0 0 -17px;
-    border-radius:50%; border:1px solid rgba(29,28,24,.14); padding:0; cursor:pointer; pointer-events:auto;
+    position:absolute; left:0; top:0; width:38px; height:38px; margin:-19px 0 0 -19px;
+    border-radius:50%; border:1px solid rgba(0,0,0,.14); padding:0; cursor:pointer; pointer-events:auto;
     transform-origin:center;
     transform:rotate(var(--a)) translateY(calc(-1 * var(--R))) rotate(calc(-1 * var(--a)));
     transition:transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .25s ease;
@@ -174,7 +205,7 @@
   .swatch:focus-visible{ outline:2px solid var(--ring); outline-offset:3px; }
   .swatch.all{
     background:var(--mat); display:grid; place-items:center;
-    font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--ink);
+    font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:#111111;
   }
 
   /* ---------- lightbox ---------- */
@@ -194,7 +225,7 @@
   .lb__art canvas{ display:block; width:min(46vw,420px); height:min(46vw,420px); }
   .lb__art img{ display:block; width:min(46vw,440px); height:auto; max-height:68vh; }
   .lb__art--cutout{ background:none; box-shadow:none; padding:0; }
-  .lb__art--cutout img{ filter:drop-shadow(0 18px 34px rgba(29,28,24,.22)); }
+  .lb__art--cutout img{ filter:drop-shadow(0 18px 34px rgba(0,0,0,.22)); }
   .lb__head .k{ font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
   .lb__head h2{ margin:.5em 0 .15em; font-size:22px; font-weight:500; line-height:1.2; letter-spacing:.02em; color:var(--ink); text-wrap:balance; }
   .lb__meta{ max-width:320px; }
@@ -216,17 +247,20 @@
 
   @media (max-width:760px){
     .arc{ --R:210px; bottom:-96px; }
-    .swatch{ width:28px; height:28px; margin:-14px 0 0 -14px; }
+    .swatch{ width:32px; height:32px; margin:-16px 0 0 -16px; }
     .brand .name{ font-size:14px; letter-spacing:.3em; }
     .brand .sub{ display:none; }
     .brand{ left:16px; }
     .status{ display:none; }            /* SP: hide the count so the filter chips get the full width */
     .filters{ left:14px; right:14px; top:46px; gap:4px; }
-    .filterrow{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
-    .filterrow::-webkit-scrollbar{ display:none; }
-    .chip{ font-size:9px; padding:4px 7px; white-space:nowrap; }
+    .filterrow{ flex-wrap:wrap; }       /* SP: wrap onto a 2nd line so every category stays visible */
+    .chip{ font-size:9px; padding:4px 7px; min-height:28px; white-space:nowrap; }
     .lb{ place-items:start center; overflow-y:auto; }
-    .lb__close{ display:none; }                     /* hidden on mobile — tap the photo to close */
+    .lb__close{                                      /* visually hidden on mobile (tap the photo to close), but stays
+                                                          focusable/announced for keyboard & screen-reader users */
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px; border:0;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;
+    }
     .lb__card{ flex-direction:column; align-items:center; gap:14px; padding:26px 16px; margin:auto; }
     .lb__text{ display:contents; }                  /* title above the photo, details below */
     .lb__head{ order:1; text-align:center; max-width:88vw; }
@@ -238,33 +272,57 @@
     .lb__meta dl{ margin-top:18px; }
     .lb__note{ margin-top:18px; }
     .hint{ bottom:118px; }
+    .arcLabel{ bottom:150px; }
   }
 
   .reduce .work, .reduce .work__frame, .reduce .work__frame canvas, .reduce .work__frame img,
   .reduce .swatch, .reduce .lb, .reduce .lb__card, .reduce .chip{ transition:none !important; }
-</style>
 
-<div id="stage"><div id="plane"></div></div>
+  /* memory: phones skip the per-image drop-shadow (900+ filtered images crash mobile browsers) */
+  @media (hover:none), (max-width:760px){ .work--cutout .work__frame img{ filter:none; } }
+  .work.is-off{ display:none; }
+
+  /* v2 (A): match the hub — flat, no mat, no shadow; a hairline keeps white-ground works readable */
+  #stage{ background:var(--paper); }
+  .work__frame{ padding:0; width:var(--art); box-shadow:none; background:none; outline:1px solid rgba(128,128,128,.22); outline-offset:-1px; }
+  .work__btn:hover .work__frame,
+  .work__btn:focus-visible .work__frame{ transform:translateY(-4px); box-shadow:none; }
+  .work--cutout .work__frame{ outline:0; }
+  .work--cutout .work__frame img{ filter:none; }
+  .lb__art{ box-shadow:none; }
+  .lb__art--cutout img{ filter:none; }
+</style>
+</head>
+<body>
+
+<a class="skiplink" id="skiplink" href="#main">Skip to gallery</a>
+
+<noscript>
+  <p style="position:fixed;inset:0;margin:0;padding:32px;background:#f5f5f5;color:#111111;font:14px/1.6 -apple-system,sans-serif;">
+    QUADRAT Gallery needs JavaScript to draw the canvas of works. Please enable JavaScript and reload.
+  </p>
+</noscript>
 
 <div class="brand">
   <div class="name">QUADRAT</div>
   <div class="sub" id="brandSub">gallery</div>
 </div>
 
-<div class="filters" id="filters">
+<nav class="filters" id="filters" aria-label="Filters">
   <div class="filterrow" id="cats" role="group" aria-label="Filter by category"></div>
   <div class="filterrow sub" id="subrow" role="group" aria-label="Filter by year or series" hidden></div>
-</div>
+</nav>
 
 <div class="status">
-  <div class="count" id="count"></div>
+  <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
 </div>
 
 <p class="hint" id="hint">drag to explore &middot; scroll to pan</p>
 
 <div class="arc" id="arc" role="radiogroup" aria-label="Filter works by colour"></div>
+<div class="arcLabel" id="arcLabel" aria-hidden="true"></div>
 
-<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+<div class="lb" id="lb" inert aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <button class="lb__close" id="lbClose" aria-label="Close">&#10005;</button>
   <div class="lb__card">
     <div class="lb__art"><canvas id="lbCanvas"></canvas><img id="lbImg" alt="" hidden></div>
@@ -286,8 +344,15 @@
   </div>
 </div>
 
+<!-- The canvas is last in reading/tab order on purpose: keyboard and screen-reader
+     users reach the brand link, filters and colour arc first, instead of tabbing
+     through hundreds of artwork buttons to get to them. -->
+<main id="main" tabindex="-1" aria-label="Gallery canvas">
+  <div id="stage"><div id="plane"></div></div>
+</main>
+
 <!-- Auto-generated list of works. The ?v= is bumped by build.command so browsers don't cache a stale list. -->
-<script src="assets/works.js?v=c89142aa40"></script>
+<script src="assets/works.js?v=395b802192"></script>
 
 <script>
 (() => {
@@ -310,7 +375,7 @@
      ============================================================ */
   // Optional: URL of the QUADRAT top page. Set it to turn the wordmark into a
   // "back" link (e.g. "https://kayo39.sakura.ne.jp/"). Leave "" for no link.
-  const HOME = "";
+  const HOME = "../quadrat/";
 
   const FALLBACK = [
     // "postcards/2023/example.jpg", ...
@@ -323,9 +388,9 @@
   if (REDUCE) document.documentElement.classList.add("reduce");
 
   /* ---------------- categories ---------------- */
-  const CAT_ORDER = ["postcards","a4","canvas","digital-art","working-people","mochimono","kao","other"];
+  const CAT_ORDER = ["postcards","poster","a4","canvas","digital-art","working-people","mochimono","kao","other"];
   const CAT_LABEL = {
-    postcards:"Postcards", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
+    postcards:"Postcards", poster:"Poster", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
     "working-people":"Working People", mochimono:"MOCHIMONO", kao:"KAO", other:"Other",
   };
 
@@ -339,8 +404,8 @@
     { id:"purple", label:"Purple", dot:"#6f5286" },
     { id:"pink",   label:"Pink",   dot:"#cf95ac" },
     { id:"brown",  label:"Brown",  dot:"#7c5539" },
-    { id:"grey",   label:"Grey",   dot:"#9a978f" },
-    { id:"black",  label:"Black",  dot:"#2a2a28" },
+    { id:"grey",   label:"Grey",   dot:"#999999" },
+    { id:"black",  label:"Black",  dot:"#2a2a2a" },
   ];
   const RAMPS = {
     red:[["#e7d9cf","#c96a4f","#a83c2b","#5f1f17"],["#ddc9b8","#d98a5c","#b0402c","#7c2a1e"],["#e3d3c6","#b34b3a","#8f2f24","#e0a58c"]],
@@ -370,6 +435,8 @@
     s = s.replace(/^\d{4}([-_]\d{1,2}){0,2}[-_ ]*/, "").replace(/[_\-]+/g, " ").trim().replace(/\s+/g, " ");
     return s ? s[0].toUpperCase() + s.slice(1) : "Untitled";
   };
+  const ESC = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ESC[c]);
 
   /* ---------------- demo dataset (shown when assets/works.js is absent) ---------------- */
   const DIMS = [[120,120],[90,120],[150,110],[80,100],[200,150],[62,84],[110,110],[132,96],[168,140],[104,146]];
@@ -410,7 +477,7 @@
   }
 
   const WORKS = USING_IMAGES
-    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file, el:null }; })
+    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file, thumb:"assets/thumbs/" + n.file.replace(/\.[^.\/]+$/, "") + ".webp", el:null }; })
     : DEMO.map((w, i) => {
         const [h, wd] = DIMS[w.seed % DIMS.length];
         const category = CAT_ORDER[i % CAT_ORDER.length];
@@ -434,9 +501,10 @@
     a.href = HOME; a.textContent = nm.textContent; a.setAttribute("aria-label", "Back to QUADRAT");
     nm.textContent = ""; nm.appendChild(a);
   }
-  document.getElementById("lbNote").textContent = USING_IMAGES
-    ? "Category and year come from the folder. Colours are grouped automatically."
-    : "Placeholder artwork — this is the demo. Real works load from assets/works/.";
+  /* the dev note is only shown in demo mode (hidden on the live gallery) */
+  const lbNoteEl = document.getElementById("lbNote");
+  lbNoteEl.textContent = USING_IMAGES ? "" : "Placeholder artwork — this is the demo. Real works load from assets/works/.";
+  lbNoteEl.hidden = USING_IMAGES;
 
   /* ---------------- generative art (demo only) ---------------- */
   const BACK = 300;
@@ -549,13 +617,13 @@
     const meta = [work.artist, work.year || (work.series && "MOCHIMONO " + work.series)].filter(Boolean).join("  ·  ");
     const aria = [work.isNew && "New.", work.title, work.artist && ("by " + work.artist), work.year].filter(Boolean).join(", ");
     el.innerHTML =
-      '<button class="work__btn" aria-label="' + aria.replace(/"/g, "") + '. Open detail.">' +
+      '<button class="work__btn" aria-label="' + escapeHtml(aria) + '. Open detail.">' +
         '<span class="work__frame">' +
-          (work.src ? '<img alt="' + work.title.replace(/"/g, "") + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
+          (work.src ? '<img alt="' + escapeHtml(work.title) + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
       (work.isNew ? '<span class="work__new">New</span>' : '') +
-      '<div class="work__cap"><div class="t">' + work.title + '</div>' +
-        (meta ? '<div class="m">' + meta + '</div>' : '') + '</div>';
+      '<div class="work__cap"><div class="t">' + escapeHtml(work.title) + '</div>' +
+        (meta ? '<div class="m">' + escapeHtml(meta) + '</div>' : '') + '</div>';
     plane.appendChild(el);
     work.el = el;
 
@@ -569,20 +637,22 @@
       im.addEventListener("error", () => {
         if (tries < 3) {                       // self-heal flaky / overloaded servers
           tries++;
-          setTimeout(() => { im.src = work.src + "?r=" + tries; }, 350 * tries + Math.random() * 400);
+          setTimeout(() => { im.src = (tries === 1 && work.thumb ? work.src : work.src + "?r=" + tries); }, 350 * tries + Math.random() * 400);
           return;
         }
         if (!work.family) { work.family = "grey"; scheduleRefresh(); }
         el.querySelector(".work__frame").style.background =
-          "repeating-linear-gradient(45deg,#e4e2dc,#e4e2dc 8px,#efeee9 8px,#efeee9 16px)";
+          "repeating-linear-gradient(45deg,#e4e4e4,#e4e4e4 8px,#efefef 8px,#efefef 16px)";
         el.querySelector(".work__cap").insertAdjacentHTML("beforeend",
-          '<div class="m" style="color:#b23b2e">missing: ' + work.file + '</div>');
+          '<div class="m" style="color:#b23b2e">missing: ' + escapeHtml(work.file) + '</div>');
       });
-      im.src = work.src;
+      im.src = work.thumb || work.src;
     } else {
       paint(el.querySelector("canvas"), work, BACK);
     }
-    el.querySelector(".work__btn").addEventListener("click", () => { if (!panned) openLightbox(work); });
+    const wbtn = el.querySelector(".work__btn");
+    wbtn.addEventListener("click", () => { if (!panned) openLightbox(work); });
+    wbtn.addEventListener("focus", () => ensureVisible(work));
   });
 
   /* ---------------- layout ---------------- */
@@ -621,6 +691,7 @@
         work.el.style.setProperty("--ty", work.ty + "px");
       }
     });
+    scheduleCull();
   }
 
   function reveal(list) {
@@ -642,7 +713,21 @@
     cam.x = bounds.maxX + 2 * slack < vw ? (vw - bounds.maxX) / 2 : Math.max(vw - bounds.maxX - slack, Math.min(slack, cam.x));
     cam.y = bounds.maxY + 2 * slack < vh ? (vh - bounds.maxY) / 2 : Math.max(vh - bounds.maxY - slack, Math.min(slack, cam.y));
   }
-  function render() { plane.style.transform = "translate3d(" + cam.x + "px," + cam.y + "px,0)"; }
+  function render() { plane.style.transform = "translate3d(" + cam.x + "px," + cam.y + "px,0)"; scheduleCull(); }
+  var cullQueued = false;
+  function scheduleCull() { if (!cullQueued) { cullQueued = true; requestAnimationFrame(cull); } }
+  function cull() {
+    cullQueued = false;
+    const m = Math.max(innerWidth, innerHeight) * 0.9;            // keep ~1 screen of margin around the view
+    const x0 = -cam.x - m, y0 = -cam.y - m, x1 = -cam.x + innerWidth + m, y1 = -cam.y + innerHeight + m;
+    for (const w of WORKS) {
+      if (!w.el) continue;
+      const art = parseFloat(w.el.style.getPropertyValue("--art")) || 168;
+      const off = (w.tx + art + 22 < x0) || (w.tx > x1) || (w.ty + art + 80 < y0) || (w.ty > y1);
+      if (off !== w.el.classList.contains("is-off")) w.el.classList.toggle("is-off", off);
+    }
+  }
+  addEventListener("resize", scheduleCull);
   function centreBounds(animate) {
     const tx = (innerWidth - bounds.maxX) / 2, ty = (innerHeight - bounds.maxY) / 2;
     if (animate && !REDUCE) tweenTo(tx, ty);
@@ -656,6 +741,20 @@
       if (p < 1) requestAnimationFrame(tween); else tween = null;
     };
     requestAnimationFrame(tween);
+  }
+  // When a work tile is focused (Tab, or the arrow-key pan above) and it's fully or
+  // partly outside the current viewport, pan just enough to bring it into view —
+  // #stage isn't a native scroll container, so the browser can't do this on its own.
+  function ensureVisible(work) {
+    const art = parseFloat(work.el.style.getPropertyValue("--art")) || 168;
+    const m = 30, left = work.tx, top = work.ty, right = left + art + 22, bottom = top + art + 22 + 50;
+    const vx0 = -cam.x, vy0 = -cam.y, vx1 = vx0 + innerWidth, vy1 = vy0 + innerHeight;
+    let dx = 0, dy = 0;
+    if (left < vx0 + m) dx = (vx0 + m) - left; else if (right > vx1 - m) dx = (vx1 - m) - right;
+    if (top < vy0 + m) dy = (vy0 + m) - top; else if (bottom > vy1 - m) dy = (vy1 - m) - bottom;
+    if (!dx && !dy) return;
+    tween = null;
+    if (REDUCE) { cam.x += dx; cam.y += dy; clampCam(); render(); } else tweenTo(cam.x + dx, cam.y + dy);
   }
   function loop() {
     if (!tween && !dragging && (Math.abs(vel.x) > 0.04 || Math.abs(vel.y) > 0.04)) {
@@ -671,7 +770,9 @@
     if (e.button !== 0) return;
     userTouched = true; dragging = true; panned = false; tween = null;
     lastX = downX = e.clientX; lastY = downY = e.clientY; vel.x = vel.y = 0;
-    stage.classList.add("dragging"); stage.setPointerCapture(e.pointerId);
+    // Pointer capture is deferred until real movement is seen (below) — capturing
+    // immediately here would redirect the click event's target to #stage for a
+    // plain click on a work tile, so openLightbox() would never fire.
   });
   stage.addEventListener("pointermove", e => {
     if (!dragging) return;
@@ -679,7 +780,11 @@
     lastX = e.clientX; lastY = e.clientY;
     cam.x += dx; cam.y += dy;
     vel.x = REDUCE ? 0 : dx; vel.y = REDUCE ? 0 : dy;
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) { panned = true; dismissHint(); }
+    if (!panned && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+      panned = true; dismissHint();
+      stage.classList.add("dragging");
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    }
     clampCam(); render();
   });
   const endDrag = e => {
@@ -689,12 +794,31 @@
   };
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
+  addEventListener("blur", () => { dragging = false; stage.classList.remove("dragging"); });   // safety net: a mouseup outside the window can be missed
   stage.addEventListener("wheel", e => {
+    if (e.ctrlKey) return;   // let the browser handle pinch/ctrl+wheel zoom instead of panning
     e.preventDefault(); userTouched = true; tween = null;
     cam.x -= e.deltaX * 0.9; cam.y -= e.deltaY * 0.9;
     vel.x = REDUCE ? 0 : -e.deltaX * 0.28; vel.y = REDUCE ? 0 : -e.deltaY * 0.28;
     clampCam(); render(); dismissHint();
   }, { passive:false });
+
+  // Keyboard equivalent of dragging: arrow keys pan the canvas whenever focus isn't
+  // inside the filters/arc/lightbox (those handle their own keys), so keyboard-only
+  // users aren't limited to the mouse/touch drag above.
+  const PAN_STEP = 90;
+  addEventListener("keydown", e => {
+    if (lb.classList.contains("open")) return;
+    if (!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) return;
+    const a = document.activeElement;
+    if (a && a.closest(".filters, .arc, .lb")) return;
+    e.preventDefault(); userTouched = true; tween = null; dismissHint();
+    if (e.key === "ArrowUp") cam.y += PAN_STEP;
+    else if (e.key === "ArrowDown") cam.y -= PAN_STEP;
+    else if (e.key === "ArrowLeft") cam.x += PAN_STEP;
+    else cam.x -= PAN_STEP;
+    clampCam(); render();
+  });
 
   /* ---------------- hint ---------------- */
   const hint = document.getElementById("hint");
@@ -735,9 +859,19 @@
     b.setAttribute("aria-pressed", String(!!active));
     b.addEventListener("click", () => { userTouched = true; dismissHint(); onClick(); });
     row.appendChild(b);
+    return b;
+  }
+  // Activating a chip rebuilds the whole row from scratch (below), which would
+  // otherwise silently drop keyboard focus back to <body>. Keep it on the chip
+  // that ends up "pressed" so Tab/Enter users aren't dropped out of the row.
+  function refocusPressed(row, hadFocus) {
+    if (!hadFocus) return;
+    const b = row.querySelector('[aria-pressed="true"]');
+    if (b) b.focus();
   }
 
   function buildCats() {
+    const hadFocus = catsRow.contains(document.activeElement);
     const present = CAT_ORDER.filter(c => WORKS.some(w => w.category === c));
     const hasNew = WORKS.some(w => w.isNew);
     catsRow.innerHTML = "";
@@ -757,9 +891,11 @@
       activeYear = null; activeSeries = null;   // category context resets the sub-filter
       applyFilter(true);
     }));
+    refocusPressed(catsRow, hadFocus);
   }
 
   function buildSubrow() {
+    const hadFocus = subRow.contains(document.activeElement);
     subRow.innerHTML = "";
     if (activeCat === "__new__") { subRow.hidden = true; return; }
     if (activeCat === "mochimono") {
@@ -781,15 +917,43 @@
       }
     }
     subRow.hidden = subRow.children.length === 0;
+    refocusPressed(subRow, hadFocus);
   }
 
   /* ---------------- colour arc ---------------- */
   const arc = document.getElementById("arc");
+  const arcLabel = document.getElementById("arcLabel");
+  function showArcLabel(btn) {
+    if (!btn || !btn.title) { arcLabel.classList.remove("show"); return; }
+    arcLabel.textContent = btn.title; arcLabel.classList.add("show");
+  }
+  arc.addEventListener("pointerover", e => { const b = e.target.closest(".swatch"); if (b) showArcLabel(b); });
+  arc.addEventListener("pointerout", () => arcLabel.classList.remove("show"));
+  arc.addEventListener("focusin", e => { const b = e.target.closest(".swatch"); if (b) showArcLabel(b); });
+  arc.addEventListener("focusout", () => arcLabel.classList.remove("show"));
+  // Standard radiogroup keyboard pattern: one swatch in the Tab order at a time
+  // (roving tabindex), Left/Right/Up/Down/Home/End move *and* pick the selection.
+  arc.addEventListener("keydown", e => {
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)) return;
+    const btns = [...arc.querySelectorAll(".swatch")];
+    if (!btns.length) return;
+    e.preventDefault();
+    let i = Math.max(0, btns.indexOf(document.activeElement));
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") i = (i - 1 + btns.length) % btns.length;
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") i = (i + 1) % btns.length;
+    else if (e.key === "Home") i = 0;
+    else i = btns.length - 1;
+    btns.forEach(b => b.tabIndex = -1);
+    btns[i].tabIndex = 0; btns[i].focus();
+    btns[i].click();
+  });
   function buildArc() {
+    const hadFocus = arc.contains(document.activeElement);   // rebuilding replaces every swatch node below,
+    let toFocus = null;                                      // which would otherwise drop keyboard focus entirely
     const pool = listBefore("family");
     const fams = FAMILIES.filter(f => pool.some(w => w.family === f.id));
     const stops = [{ id:null, label:"All", all:true }, ...fams];
-    const spread = Math.min(120, 12 * (stops.length - 1));
+    const spread = Math.min(120, 13 * (stops.length - 1));
     const start = -spread / 2, step = stops.length > 1 ? spread / (stops.length - 1) : 0;
     arc.innerHTML = "";
     stops.forEach((s, i) => {
@@ -797,10 +961,13 @@
       b.className = "swatch" + (s.all ? " all" : "");
       b.style.setProperty("--a", (start + i * step) + "deg");
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String((s.id || null) === activeFamily));
+      const checked = (s.id || null) === activeFamily;
+      b.setAttribute("aria-checked", String(checked));
+      b.tabIndex = checked ? 0 : -1;
       b.setAttribute("aria-label", s.all ? "All colours" : s.label);
       b.title = s.all ? "All colours" : s.label;
       if (s.all) b.textContent = "All"; else b.style.background = s.dot;
+      if (checked) toFocus = b;
       b.addEventListener("click", () => {
         userTouched = true; dismissHint();
         activeFamily = (s.id || null) === activeFamily ? null : (s.id || null);
@@ -808,6 +975,7 @@
       });
       arc.appendChild(b);
     });
+    if (hadFocus && toFocus) toFocus.focus();
   }
 
   /* ---------------- apply ---------------- */
@@ -837,8 +1005,28 @@
 
   const MINIPOSTER_TAG = "“Miniposter” — mass-produced by human hands.";
 
-  function openLightbox(work) {
+  // Everything outside the dialog is made inert while it's open, so Tab can't
+  // escape into the (visually covered) gallery behind it — and the dialog itself
+  // starts inert so its close button isn't a hidden Tab stop while it's closed.
+  const bgLayers = [document.getElementById("skiplink"), document.getElementById("main"),
+    document.querySelector(".brand"), document.getElementById("filters"),
+    document.querySelector(".status"), document.getElementById("hint"),
+    document.getElementById("arc")].filter(Boolean);
+
+  /* per-work deep link: ?w=<key> opens that work's lightbox (key = file path without extension, "/" -> "-") */
+  const workKey = w => String(w.file || w.id).replace(/\.[^.\/]+$/, "").replace(/\//g, "-");
+  function setWorkParam(key) {
+    try {
+      const u = new URL(location.href);
+      if (key) u.searchParams.set("w", key); else u.searchParams.delete("w");
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+
+  function openLightbox(work, via) {
     lbWork = work; lastFocus = document.activeElement;
+    window.qTrack && qTrack("work_open", { work_id: work.file || work.title, work_category: work.category, open_via: via || "click" });
+    setWorkParam(workKey(work));
     const eyebrow = [
       work.isNew ? "NEW" : "",
       CAT_LABEL[work.category],
@@ -859,12 +1047,17 @@
       lbImg.hidden = true; lbCanvas.hidden = false;
       paint(lbCanvas, work, 520);
     }
+    bgLayers.forEach(el => { el.inert = true; });
+    lb.inert = false;
     lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
     lbClose.focus();
   }
   function closeLightbox() {
     lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
+    lb.inert = true;
+    bgLayers.forEach(el => { el.inert = false; });
     lbWork = null; if (lastFocus) lastFocus.focus();
+    setWorkParam(null);
   }
   lbClose.addEventListener("click", closeLightbox);
   lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
@@ -883,7 +1076,24 @@
     }, 220);
   });
 
+  /* deep link: ?cat=kao opens the gallery already filtered (used by the QUADRAT hub's Illustration modal) */
+  try {
+    const q = new URLSearchParams(location.search).get("cat");
+    if (q && CAT_ORDER.indexOf(q) !== -1 && WORKS.some(w => w.category === q)) activeCat = q;
+  } catch (e) {}
+
   applyFilter(false);
   requestAnimationFrame(() => requestAnimationFrame(() => plane.classList.remove("booting")));
+
+  /* deep link: ?w=<key> opens that work directly (used by Pinterest pins etc.) */
+  try {
+    const wq = new URLSearchParams(location.search).get("w");
+    const hit = wq && WORKS.find(w => workKey(w) === wq);
+    if (hit) requestAnimationFrame(() => requestAnimationFrame(() => openLightbox(hit, "link")));
+    else if (wq) setWorkParam(null);
+  } catch (e) {}
 })();
 </script>
+<script src="/analytics.js" defer></script>
+</body>
+</html>

@@ -1,27 +1,18 @@
-# Full-size source images — kept locally, rebuilt into assets/works/ by build.command.
-# Way too big for git (~1.3 GB).
-assets/_originals/
-
-# macOS
+# Mac / エディタ
 .DS_Store
 **/.DS_Store
-
-# editors / temp
-*.swp
-*~
-
-# assembled deploy bundle
-_site/
-
-# compiled helper (rebuilt by build.command via swiftc)
-bin/
-
-# --- 追加（2026-12-02） ---
 .vscode/
 .claude/
+
+# 手動バックアップ（履歴はGitで管理するので不要）
+*.bak
+*.bak-*
+*.bak.*
+*.before-*
+
+# 機密・原本
 .env
 .env.*
-wp-config.php
 *.sql
 *.psd
 *.ai
