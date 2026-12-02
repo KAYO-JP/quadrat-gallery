@@ -15,3 +15,14 @@ _site/
 
 # compiled helper (rebuilt by build.command via swiftc)
 bin/
+
+# --- 追加（2026-12-02） ---
+.vscode/
+.claude/
+.env
+.env.*
+wp-config.php
+*.sql
+*.psd
+*.ai
+*.zip
