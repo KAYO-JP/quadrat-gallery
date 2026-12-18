@@ -244,6 +244,22 @@
     border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:15px; cursor:pointer;
   }
   .lb__close:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+  /* prev / next */
+  .lb__nav{
+    position:fixed; top:50%; transform:translateY(-50%); z-index:2; width:48px; height:48px; border-radius:50%;
+    border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:22px; line-height:1; cursor:pointer;
+    display:grid; place-items:center; transition:background .2s ease, color .2s ease;
+  }
+  @media (hover:hover){ .lb__nav:hover{ background:var(--ink); color:var(--paper); } }
+  .lb__nav:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+  .lb__prev{ left:22px; } .lb__next{ right:22px; }
+  /* zoom */
+  .lb__art{ position:relative; }
+  .lb__art.zoomed{ overflow:hidden; }
+  #lbImg{ transform-origin:0 0; transition:transform .22s cubic-bezier(.16,1,.3,1); cursor:zoom-in; touch-action:none; user-select:none; -webkit-user-drag:none; }
+  .lb__art.zoomed #lbImg{ cursor:grab; }
+  .lb__art.dragging #lbImg{ cursor:grabbing; transition:none; }
+  .lb__zoom{ margin-top:14px; font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
 
   @media (max-width:760px){
     .arc{ --R:210px; bottom:-96px; }
@@ -271,6 +287,9 @@
     .lb__meta{ order:3; align-self:stretch; max-width:none; }
     .lb__meta dl{ margin-top:18px; }
     .lb__note{ margin-top:18px; }
+    .lb__nav{ top:auto; bottom:18px; transform:none; width:44px; height:44px; font-size:20px; }
+    .lb__prev{ left:16px; } .lb__next{ right:16px; }
+    .lb__card{ padding-bottom:84px; }
     .hint{ bottom:118px; }
     .arcLabel{ bottom:150px; }
   }
@@ -324,6 +343,8 @@
 
 <div class="lb" id="lb" inert aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <button class="lb__close" id="lbClose" aria-label="Close">&#10005;</button>
+  <button class="lb__nav lb__prev" id="lbPrev" aria-label="Previous work">&#8249;</button>
+  <button class="lb__nav lb__next" id="lbNext" aria-label="Next work">&#8250;</button>
   <div class="lb__card">
     <div class="lb__art"><canvas id="lbCanvas"></canvas><img id="lbImg" alt="" hidden></div>
     <div class="lb__text">
@@ -336,8 +357,10 @@
         <dl>
           <dt>Year</dt><dd id="lbYear"></dd>
           <dt>Collection</dt><dd id="lbCollection"></dd>
+          <dt>Size</dt><dd id="lbSize"></dd>
         </dl>
         <p class="lb__tag" id="lbTag"></p>
+        <p class="lb__zoom" id="lbZoomHint"></p>
         <p class="lb__note" id="lbNote"></p>
       </div>
     </div>
@@ -470,6 +493,7 @@
       artist: p.artist || "",
       medium: p.medium || "",
       w: p.w || "", h: p.h || "",
+      size: p.size || "",
       family: p.family || null,
       cutout: !!p.cutout,
       added: p.added || null,   // "YYYY-MM-DD" stamped by build.command on newly-added files
@@ -1004,6 +1028,11 @@
   let lbWork = null, lastFocus = null;
 
   const MINIPOSTER_TAG = "“Miniposter” — mass-produced by human hands.";
+  /* size shown in the lightbox (a work can override it with "size" in works.js) */
+  const SIZE_LABEL = {
+    postcards:"Postcard  100 × 148 mm", a4:"A4  210 × 297 mm", poster:"A2  420 × 594 mm",
+    canvas:"Canvas", "digital-art":"Digital", kao:"Digital", mochimono:"Digital", "working-people":"Digital",
+  };
 
   // Everything outside the dialog is made inert while it's open, so Tab can't
   // escape into the (visually covered) gallery behind it — and the dialog itself
@@ -1024,7 +1053,9 @@
   }
 
   function openLightbox(work, via) {
-    lbWork = work; lastFocus = document.activeElement;
+    const stepping = via === "arrow" && lb.classList.contains("open");
+    lbWork = work; if (!stepping) lastFocus = document.activeElement;
+    resetZoom();
     window.qTrack && qTrack("work_open", { work_id: work.file || work.title, work_category: work.category, open_via: via || "click" });
     setWorkParam(workKey(work));
     const eyebrow = [
@@ -1038,6 +1069,7 @@
     document.getElementById("lbArtist").textContent = work.artist || "";
     document.getElementById("lbYear").textContent = work.year || "—";
     document.getElementById("lbCollection").textContent = CAT_LABEL[work.category] || "—";
+    document.getElementById("lbSize").textContent = work.size || SIZE_LABEL[work.category] || "—";
     document.getElementById("lbTag").textContent = work.category === "postcards" ? MINIPOSTER_TAG : "";
     lbImg.parentElement.classList.toggle("lb__art--cutout", !!work.cutout);
     if (work.src) {
@@ -1050,20 +1082,124 @@
     bgLayers.forEach(el => { el.inert = true; });
     lb.inert = false;
     lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
-    lbClose.focus();
+    if (!stepping) lbClose.focus();
   }
   function closeLightbox() {
     lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
     lb.inert = true;
     bgLayers.forEach(el => { el.inert = false; });
+    resetZoom();
     lbWork = null; if (lastFocus) lastFocus.focus();
     setWorkParam(null);
   }
   lbClose.addEventListener("click", closeLightbox);
   lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
-  // mobile: the ✕ is hidden — tap the artwork to dismiss
-  lbImg.parentElement.addEventListener("click", () => { if (innerWidth < 760) closeLightbox(); });
-  addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("open")) closeLightbox(); });
+  addEventListener("keydown", e => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepWork(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepWork(1); }
+  });
+
+  /* prev / next within the current filter */
+  function stepWork(d) {
+    if (!lbWork) return;
+    const inView = new Set(currentList());               // same filters as the canvas, in catalogue order
+    let l = WORKS.filter(w => inView.has(w));
+    if (!activeCat) l = l.filter(w => w.category === lbWork.category);   // no filter: stay in this collection
+    if (l.length < 2) return;
+    let i = l.indexOf(lbWork);
+    i = ((i < 0 ? 0 : i + d) + l.length) % l.length;
+    openLightbox(l[i], "arrow");
+  }
+  document.getElementById("lbPrev").addEventListener("click", () => stepWork(-1));
+  document.getElementById("lbNext").addEventListener("click", () => stepWork(1));
+
+  /* zoom: click (mouse) or double-tap / pinch (touch); drag to look around; wheel zooms */
+  const lbArt = lbImg.parentElement;
+  const canHover = matchMedia("(hover:hover)").matches;
+  document.getElementById("lbZoomHint").textContent = canHover
+    ? "Click to zoom  ·  ← → to browse" : "Pinch or double-tap to zoom  ·  swipe to browse";
+  let z = { s:1, x:0, y:0 };
+  function applyZoom() {
+    lbImg.style.transform = z.s === 1 ? "" : "translate(" + z.x + "px," + z.y + "px) scale(" + z.s + ")";
+    lbArt.classList.toggle("zoomed", z.s > 1);
+  }
+  function resetZoom() { z = { s:1, x:0, y:0 }; applyZoom(); }
+  function clampZoom() {
+    const w = lbImg.offsetWidth, h = lbImg.offsetHeight;
+    z.x = Math.min(0, Math.max(w - w * z.s, z.x));
+    z.y = Math.min(0, Math.max(h - h * z.s, z.y));
+  }
+  function localPoint(cx, cy) {            // pointer position on the unscaled image
+    const r = lbImg.getBoundingClientRect();
+    return { x: cx - (r.left - z.x), y: cy - (r.top - z.y) };
+  }
+  function zoomAt(ns, px, py) {
+    ns = Math.max(1, Math.min(4, ns));
+    const k = ns / z.s;
+    z.x = px - (px - z.x) * k; z.y = py - (py - z.y) * k; z.s = ns;
+    if (ns === 1) { z.x = 0; z.y = 0; }
+    clampZoom(); applyZoom();
+  }
+  const ptrs = new Map();
+  let drag = null, pinch = null, lastTap = 0, tapTimer = null;
+  lbImg.addEventListener("pointerdown", e => {
+    if (lbImg.hidden) return;
+    lbImg.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      const mid = localPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: z.s, mid };
+      drag = null;
+    } else {
+      drag = { sx:e.clientX, sy:e.clientY, ox:z.x, oy:z.y, moved:0, type:e.pointerType };
+    }
+  });
+  lbImg.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      zoomAt(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, pinch.mid.x, pinch.mid.y);
+    } else if (drag) {
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+      if (z.s > 1) { lbArt.classList.add("dragging"); z.x = drag.ox + dx; z.y = drag.oy + dy; clampZoom(); applyZoom(); }
+    }
+  });
+  function endPointer(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    lbArt.classList.remove("dragging");
+    if (pinch) { if (ptrs.size < 2) pinch = null; drag = null; return; }
+    if (!drag) return;
+    const d = drag; drag = null;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (d.moved < 8) {                                   // a tap / click
+      const p = localPoint(e.clientX, e.clientY);
+      if (d.type === "mouse") { z.s > 1 ? resetZoom() : zoomAt(2.5, p.x, p.y); return; }
+      const now = Date.now();
+      if (now - lastTap < 300) {                         // double-tap toggles zoom
+        clearTimeout(tapTimer); lastTap = 0;
+        z.s > 1 ? resetZoom() : zoomAt(2.5, p.x, p.y);
+      } else {
+        lastTap = now;
+        tapTimer = setTimeout(() => { if (z.s === 1 && innerWidth < 760) closeLightbox(); }, 300); // single tap closes on mobile, as before
+      }
+    } else if (z.s === 1 && d.type !== "mouse" && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      stepWork(dx < 0 ? 1 : -1);                         // swipe to browse
+    }
+  }
+  lbImg.addEventListener("pointerup", endPointer);
+  lbImg.addEventListener("pointercancel", endPointer);
+  lbImg.addEventListener("wheel", e => {
+    if (lbImg.hidden) return;
+    e.preventDefault();
+    const p = localPoint(e.clientX, e.clientY);
+    zoomAt(z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y);
+  }, { passive:false });
 
   /* ---------------- go ---------------- */
   let rzT, rzNarrow = innerWidth < 760;
