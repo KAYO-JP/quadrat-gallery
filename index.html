@@ -295,9 +295,13 @@
     .lb__meta{ order:3; align-self:stretch; max-width:none; }
     .lb__meta dl{ margin-top:18px; }
     .lb__note{ margin-top:18px; }
-    .lb__nav{ top:auto; bottom:18px; transform:none; width:44px; height:44px; font-size:20px; }
-    .lb__prev{ left:16px; } .lb__next{ right:16px; }
-    .lb__card{ padding-bottom:84px; }
+    .lb__nav{                                        /* SP: arrows sit at the vertical centre of the artwork (--navY set by JS) */
+      position:absolute; top:var(--navY,40vh); transform:translateY(-50%);
+      width:40px; height:40px; font-size:20px; background:rgba(255,255,255,.82);
+      -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    }
+    .lb__prev{ left:6px; } .lb__next{ right:6px; }
+    .lb__card{ padding-bottom:26px; }
     .hint{ bottom:118px; }
     .arcLabel{ bottom:150px; }
   }
@@ -1097,6 +1101,7 @@
     bgLayers.forEach(el => { el.inert = true; });
     lb.inert = false;
     lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => { if (typeof placeNav === "function") placeNav(); });
     if (!stepping) lbClose.focus();
   }
   function closeLightbox() {
@@ -1127,6 +1132,16 @@
     i = ((i < 0 ? 0 : i + d) + l.length) % l.length;
     openLightbox(l[i], "arrow");
   }
+  /* SP: keep the prev/next arrows level with the middle of the artwork */
+  function placeNav() {
+    const art = lbImg.parentElement, r = art.getBoundingClientRect(), l = lb.getBoundingClientRect();
+    if (!r.height) return;
+    lb.style.setProperty("--navY", (r.top - l.top + lb.scrollTop + r.height / 2) + "px");
+  }
+  lbImg.addEventListener("load", placeNav);
+  addEventListener("resize", placeNav);
+  new MutationObserver(() => { requestAnimationFrame(placeNav); setTimeout(placeNav, 380); })
+    .observe(lb, { attributes: true, attributeFilter: ["class"] });
   document.getElementById("lbPrev").addEventListener("click", () => stepWork(-1));
   document.getElementById("lbNext").addEventListener("click", () => stepWork(1));
 
