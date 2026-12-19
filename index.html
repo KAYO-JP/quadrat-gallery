@@ -260,6 +260,14 @@
   .lb__art.zoomed #lbImg{ cursor:grab; }
   .lb__art.dragging #lbImg{ cursor:grabbing; transition:none; }
   .lb__zoom{ margin-top:14px; font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .lb__ask{ margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
+  .lb__ask[hidden]{ display:none; }
+  .lb__ask-h{ margin:0 0 8px; font-size:11px; letter-spacing:.14em; color:var(--ink); }
+  .lb__ask-t{ margin:0; font-size:12px; line-height:1.9; letter-spacing:.04em; color:var(--ink); }
+  .lb__ask-en{ color:var(--muted); letter-spacing:.08em; }
+  .lb__ask-t--en{ margin-top:10px; font-size:11px; line-height:1.8; letter-spacing:.03em; color:var(--muted); }
+  .lb__ask-a{ display:inline-block; margin-top:14px; padding:7px 16px; border:1px solid var(--ink); border-radius:999px; font-size:11px; letter-spacing:.12em; color:var(--ink); text-decoration:none; transition:background .2s, color .2s; }
+  .lb__ask-a:hover, .lb__ask-a:focus-visible{ background:var(--ink); color:var(--paper); }
 
   @media (max-width:760px){
     .arc{ --R:210px; bottom:-96px; }
@@ -362,6 +370,12 @@
         <p class="lb__tag" id="lbTag"></p>
         <p class="lb__zoom" id="lbZoomHint"></p>
         <p class="lb__note" id="lbNote"></p>
+        <div class="lb__ask" id="lbAsk" hidden>
+          <p class="lb__ask-h">ご興味をいただいた方へ <span class="lb__ask-en">/ Interested in this work?</span></p>
+          <p class="lb__ask-t">気になった作品は、この画面のスクリーンショットを撮って、InstagramのDMでお送りください。詳細をお伝えします。</p>
+          <p class="lb__ask-t lb__ask-t--en" lang="en">Take a screenshot of this page and send it to us by Instagram DM. We will share the details.</p>
+          <a class="lb__ask-a" href="https://ig.me/m/quadrattttt" target="_blank" rel="noopener">Instagramで送る / DM on Instagram <span aria-hidden="true">&rarr;</span></a>
+        </div>
       </div>
     </div>
   </div>
@@ -1071,6 +1085,7 @@
     document.getElementById("lbCollection").textContent = CAT_LABEL[work.category] || "—";
     document.getElementById("lbSize").textContent = work.size || SIZE_LABEL[work.category] || "—";
     document.getElementById("lbTag").textContent = work.category === "postcards" ? MINIPOSTER_TAG : "";
+    document.getElementById("lbAsk").hidden = work.category !== "postcards";
     lbImg.parentElement.classList.toggle("lb__art--cutout", !!work.cutout);
     if (work.src) {
       lbCanvas.hidden = true; lbImg.hidden = false;
