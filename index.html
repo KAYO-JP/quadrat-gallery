@@ -501,7 +501,7 @@
   }
 
   const WORKS = USING_IMAGES
-    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file, thumb:"assets/thumbs/" + n.file.replace(/\.[^.\/]+$/, "") + ".webp", el:null }; })
+    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file + "?v=20261219", thumb:"assets/thumbs/" + n.file.replace(/\.[^.\/]+$/, "") + ".webp?v=20261219", el:null }; })
     : DEMO.map((w, i) => {
         const [h, wd] = DIMS[w.seed % DIMS.length];
         const category = CAT_ORDER[i % CAT_ORDER.length];
@@ -661,7 +661,7 @@
       im.addEventListener("error", () => {
         if (tries < 3) {                       // self-heal flaky / overloaded servers
           tries++;
-          setTimeout(() => { im.src = (tries === 1 && work.thumb ? work.src : work.src + "?r=" + tries); }, 350 * tries + Math.random() * 400);
+          setTimeout(() => { im.src = (tries === 1 && work.thumb ? work.src : work.src + "&r=" + tries); }, 350 * tries + Math.random() * 400);
           return;
         }
         if (!work.family) { work.family = "grey"; scheduleRefresh(); }
