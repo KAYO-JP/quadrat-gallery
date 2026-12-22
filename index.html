@@ -21,11 +21,11 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Futura is used first (installed on macOS). Jost is a Futura-like web fallback for other devices. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<!-- Same typefaces as the QUADRAT site: Helvetica Neue / Inter / Arial, and Noto Sans JP for Japanese. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap">
 <style>
   :root{
-    --ff: "Futura", "Futura PT", "Century Gothic", "Jost", "Trebuchet MS", "Avenir Next", sans-serif;
+    --ff: "Helvetica Neue","Neue Haas Grotesk Text Pro",Helvetica,"Inter",Arial,"Noto Sans JP","Hiragino Sans",sans-serif;
     --paper:#ffffff;
     --paper-deep:#ffffff;
     --ink:#111111;
@@ -107,9 +107,9 @@
 
   .work__new{
     position:absolute; top:5px; left:5px; z-index:3; pointer-events:none;
-    font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--paper); background:var(--ink);
-    padding:3px 6px 2px; border-radius:2px;
+    font-family:var(--ff); font-size:10px; font-weight:600; letter-spacing:-.005em;
+    color:var(--paper); background:var(--ink);
+    padding:3px 6px;
   }
 
   .work__cap{
@@ -120,20 +120,22 @@
   }
   .work:hover .work__cap,
   .work__btn:focus-visible ~ .work__cap{ opacity:1; transform:translateX(-50%) translateY(0); }
-  .work__cap .t{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink); }
-  .work__cap .m{ margin-top:4px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .work__cap .t{ font-size:13px; font-weight:600; letter-spacing:-.005em; color:var(--ink); }
+  .work__cap .m{ margin-top:4px; font-size:12px; letter-spacing:-.005em; color:var(--muted); }
 
   /* ---------- fixed chrome ---------- */
   .brand{ position:fixed; left:28px; top:24px; z-index:31; line-height:1; user-select:none; pointer-events:none; }
-  .brand .name{ font-size:19px; font-weight:500; letter-spacing:.46em; color:var(--ink); }
+  .brand{ display:inline-block; }
+  .brand .name{ width:157px; height:20px; }
+  .brand .name a, .brand .name:not(:has(a)){ display:block; width:100%; height:100%; background:var(--ink); -webkit-mask:url(assets/wordmark.svg) left center/contain no-repeat; mask:url(assets/wordmark.svg) left center/contain no-repeat; }
   .brand a{ pointer-events:auto; color:inherit; text-decoration:none; transition:opacity .2s ease; }
   .brand a:hover{ opacity:.55; }
   .brand a:focus-visible{ outline:2px solid var(--ring); outline-offset:3px; }
-  .brand .sub{ margin-top:9px; font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--muted); }
+  .brand .sub{ margin-top:8px; font-size:12px; font-weight:600; letter-spacing:-.005em; text-align:center; color:var(--ink); }
   .brand .sub:empty{ display:none; }
 
   /* index menu: a solid column on the left (PC) / a drawer from the left (SP), so works never run behind the words */
-  :root{ --fl:"Helvetica Neue","Inter",Arial,"Noto Sans JP",sans-serif; --accent:#FF5F00; --menuW:216px; }
+  :root{ --fl:var(--ff); --accent:#FF5F00; --menuW:216px; }
   .filters{
     position:fixed; left:0; top:0; bottom:0; width:var(--menuW); z-index:30;
     padding:76px 16px 28px 28px; background:var(--paper); overflow-y:auto; overscroll-behavior:contain;
@@ -209,8 +211,8 @@
 
   .arcLabel{
     position:fixed; left:50%; bottom:64px; z-index:29; transform:translateX(-50%);
-    font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink);
-    background:var(--paper); padding:3px 10px; border-radius:100px;
+    font-size:12px; font-weight:600; letter-spacing:-.005em; color:var(--ink);
+    background:var(--paper); padding:5px 10px;
     opacity:0; transition:opacity .15s ease; pointer-events:none; text-align:center;
   }
   .arcLabel.show{ opacity:1; }
@@ -218,7 +220,7 @@
   .skiplink{
     position:fixed; left:12px; top:-48px; z-index:70;
     background:var(--ink); color:var(--paper); font-family:var(--ff);
-    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    font-size:13px; font-weight:600; letter-spacing:-.005em;
     padding:10px 16px; border-radius:6px; text-decoration:none;
     transition:top .18s ease;
   }
@@ -241,7 +243,7 @@
   .swatch:focus-visible{ outline:2px solid var(--ring); outline-offset:3px; }
   .swatch.all{
     background:var(--mat); display:grid; place-items:center;
-    font-family:var(--ff); font-size:8px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:#111111;
+    font-family:var(--ff); font-size:12px; font-weight:600; letter-spacing:-.01em; color:#111111;
   }
 
   /* ---------- lightbox ---------- */
@@ -262,16 +264,16 @@
   .lb__art img{ display:block; width:min(46vw,440px); height:auto; max-height:68vh; }
   .lb__art--cutout{ background:none; box-shadow:none; padding:0; }
   .lb__art--cutout img{ filter:drop-shadow(0 18px 34px rgba(0,0,0,.22)); }
-  .lb__head .k{ font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
-  .lb__head h2{ margin:.5em 0 .15em; font-size:22px; font-weight:500; line-height:1.2; letter-spacing:.02em; color:var(--ink); text-wrap:balance; }
+  .lb__head .k{ font-size:12px; font-weight:600; letter-spacing:-.005em; color:var(--muted); }
+  .lb__head h2{ margin:.5em 0 .15em; font-size:28px; font-weight:700; line-height:1.05; letter-spacing:-.045em; color:var(--ink); text-wrap:balance; }
   .lb__meta{ max-width:320px; }
-  .lb__meta .artist{ font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
-  .lb__meta dl{ margin:24px 0 0; display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:12px; color:var(--ink); }
-  .lb__meta dt{ color:var(--muted); font-size:9px; letter-spacing:.16em; text-transform:uppercase; align-self:center; }
+  .lb__meta .artist{ font-size:13px; font-weight:600; letter-spacing:-.005em; color:var(--ink); }
+  .lb__meta dl{ margin:24px 0 0; display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:13px; letter-spacing:-.005em; color:var(--ink); }
+  .lb__meta dt{ color:var(--muted); font-size:12px; font-weight:600; align-self:center; }
   .lb__meta dd{ margin:0; font-variant-numeric:tabular-nums; }
   .lb__tag{
     margin:22px 0 0; font-family:var(--ff);
-    font-size:12px; line-height:1.6; letter-spacing:.02em; color:var(--ink);
+    font-size:13px; line-height:1.6; letter-spacing:-.005em; color:var(--ink);
   }
   .lb__tag:empty{ display:none; }
   .lb__note{ margin-top:22px; font-size:10px; color:var(--muted); letter-spacing:.06em; border-top:1px solid var(--line); padding-top:12px; line-height:1.5; }
@@ -295,20 +297,20 @@
   #lbImg{ transform-origin:0 0; transition:transform .22s cubic-bezier(.16,1,.3,1); cursor:zoom-in; touch-action:none; user-select:none; -webkit-user-drag:none; }
   .lb__art.zoomed #lbImg{ cursor:grab; }
   .lb__art.dragging #lbImg{ cursor:grabbing; transition:none; }
-  .lb__zoom{ margin-top:14px; font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .lb__zoom{ margin-top:14px; font-size:12px; letter-spacing:-.005em; color:var(--muted); }
   .lb__ask{ margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
   .lb__ask[hidden]{ display:none; }
-  .lb__ask-h{ margin:0 0 8px; font-size:11px; letter-spacing:.14em; color:var(--ink); }
-  .lb__ask-t{ margin:0; font-size:12px; line-height:1.9; letter-spacing:.04em; color:var(--ink); }
-  .lb__ask-en{ color:var(--muted); letter-spacing:.08em; }
-  .lb__ask-t--en{ margin-top:10px; font-size:11px; line-height:1.8; letter-spacing:.03em; color:var(--muted); }
-  .lb__ask-a{ display:inline-block; margin-top:14px; padding:7px 16px; border:1px solid var(--ink); border-radius:999px; font-size:11px; letter-spacing:.12em; color:var(--ink); text-decoration:none; transition:background .2s, color .2s; }
+  .lb__ask-h{ margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:-.005em; color:var(--ink); }
+  .lb__ask-t{ margin:0; font-size:13px; line-height:1.9; letter-spacing:.02em; color:var(--ink); }
+  .lb__ask-en{ color:var(--muted); }
+  .lb__ask-t--en{ margin-top:10px; font-size:12px; line-height:1.7; letter-spacing:-.005em; color:var(--muted); }
+  .lb__ask-a{ display:inline-block; margin-top:14px; padding:7px 16px; border:1px solid var(--ink); font-size:12px; font-weight:600; letter-spacing:-.005em; color:var(--ink); text-decoration:none; transition:background .2s, color .2s; }
   .lb__ask-a:hover, .lb__ask-a:focus-visible{ background:var(--ink); color:var(--paper); }
 
   @media (max-width:760px){
     .arc{ --R:210px; bottom:-96px; }
     .swatch{ width:32px; height:32px; margin:-16px 0 0 -16px; }
-    .brand .name{ font-size:14px; letter-spacing:.3em; }
+    .brand .name{ width:118px; height:15px; }
     .brand .sub{ display:none; }
     .brand{ left:16px; top:19px; z-index:32; }
     .status{ display:none; }            /* SP: the count is shown in the filter button instead */
@@ -320,7 +322,7 @@
     .lb__card{ flex-direction:column; align-items:center; gap:14px; padding:26px 16px; margin:auto; }
     .lb__text{ display:contents; }                  /* title above the photo, details below */
     .lb__head{ order:1; text-align:center; max-width:88vw; }
-    .lb__head h2{ margin:.35em 0 0; font-size:20px; }
+    .lb__head h2{ margin:.35em 0 0; font-size:24px; }
     .lb__art{ order:2; padding:12px; max-width:88vw; cursor:pointer; }
     .lb__art canvas{ width:min(64vw,300px); height:min(64vw,300px); }
     .lb__art img{ width:auto; max-width:calc(88vw - 24px); max-height:46vh; }
@@ -367,7 +369,7 @@
 </noscript>
 
 <div class="brand">
-  <div class="name">QUADRAT</div>
+  <div class="name" role="img" aria-label="QUADRAT"></div>
   <div class="sub" id="brandSub">gallery</div>
 </div>
 
@@ -475,9 +477,79 @@
     "postcards/2024/postcard-2024_140.webp",
     "postcards/2024/postcard-2024_44.webp",
     "postcards/2024/postcard-2024_62.webp",
+    "postcards/2022/postcard-2022_104.webp",   // only the hand is left in the picture
+    "postcards/2022/postcard-2022_121.webp",
   ]);
+  // The same work registered twice: the left one is not shown, and old links to it (?w=...) open the right one.
+  const SAME = {
+    "digital-art/living-green_vector-4096x2860.jpg": "digital-art/living-green_vector.webp",
+    "digital-art/living_vector-4069x2842.jpg": "digital-art/living_vector.webp",
+    "kao/kao6.webp": "kao/kao2.webp",
+    "mochimono/2/material_goods002-25.webp": "mochimono/2/material_goods002-23.webp",
+    "postcards/2022/postcard-2022_41.webp": "postcards/2022/postcard-2022_80.webp",
+    "postcards/2024/postcard-2024_15.webp": "postcards/2024/postcard-2024_123.webp",
+    "postcards/2024/postcard-2024_16.webp": "postcards/2024/postcard-2024_128.webp",
+    "postcards/2024/postcard-2024_17.webp": "postcards/2024/postcard-2024_129.webp",
+    "postcards/2024/postcard-2024_18.webp": "postcards/2024/postcard-2024_130.webp",
+    "postcards/2024/postcard-2024_19.webp": "postcards/2024/postcard-2024_131.webp",
+    "postcards/2024/postcard-2024_20.webp": "postcards/2024/postcard-2024_133.webp",
+    "postcards/2024/postcard-2024_21.webp": "postcards/2024/postcard-2024_132.webp",
+    "postcards/2024/postcard-2024_22.webp": "postcards/2024/postcard-2024_135.webp",
+    "postcards/2024/postcard-2024_24.webp": "postcards/2024/postcard-2024_148.webp",
+    "postcards/2024/postcard-2024_25.webp": "postcards/2024/postcard-2024_151.webp",
+    "postcards/2024/postcard-2024_27.webp": "postcards/2024/postcard-2024_150.webp",
+    "postcards/2024/postcard-2024_28.webp": "postcards/2024/postcard-2024_153.webp",
+    "postcards/2024/postcard-2024_29.webp": "postcards/2024/postcard-2024_127.webp",
+    "postcards/2024/postcard-2024_3.webp": "postcards/2024/postcard-2024_141.webp",
+    "postcards/2024/postcard-2024_30.webp": "postcards/2024/postcard-2024_124.webp",
+    "postcards/2024/postcard-2024_31.webp": "postcards/2024/postcard-2024_125.webp",
+    "postcards/2024/postcard-2024_32.webp": "postcards/2024/postcard-2024_126.webp",
+    "postcards/2024/postcard-2024_35.webp": "postcards/2024/postcard-2024_134.webp",
+    "postcards/2024/postcard-2024_4.webp": "postcards/2024/postcard-2024_142.webp",
+    "postcards/2024/postcard-2024_42.webp": "postcards/2024/postcard-2024_109.webp",
+    "postcards/2024/postcard-2024_46.webp": "postcards/2024/postcard-2024_105.webp",
+    "postcards/2024/postcard-2024_5.webp": "postcards/2024/postcard-2024_137.webp",
+    "postcards/2024/postcard-2024_66.webp": "postcards/2024/postcard-2024_111.webp",
+    "postcards/2024/postcard-2024_67.webp": "postcards/2024/postcard-2024_110.webp",
+    "postcards/2024/postcard-2024_69.webp": "postcards/2024/postcard-2024_51.webp",
+    "postcards/2024/postcard-2024_70.webp": "postcards/2024/postcard-2024_52.webp",
+    "postcards/2024/postcard-2024_78.webp": "postcards/2024/postcard-2024_55.webp",
+    "postcards/2024/postcard-2024_8.webp": "postcards/2024/postcard-2024_136.webp",
+    "postcards/2024/postcard-2024_9.webp": "postcards/2024/postcard-2024_180.webp",
+    "postcards/2024/postcard-2024_96.webp": "postcards/2024/postcard-2024_59.webp",
+    "postcards/2025/postcard-2025_34.webp": "postcards/2025/postcard-2025_159.webp",
+    "postcards/2025/postcard-2025_69.webp": "postcards/2025/postcard-2025_151.webp",
+    "postcards/2025/postcard-2025_74.webp": "postcards/2025/postcard-2025_128.webp",
+    "postcards/2025/postcard-2025_75.webp": "postcards/2025/postcard-2025_131.webp",
+    "postcards/2025/postcard-2025_76.webp": "postcards/2025/postcard-2025_127.webp",
+    "postcards/2025/postcard-2025_77.webp": "postcards/2025/postcard-2025_129.webp",
+    "postcards/2025/postcard-2025_78.webp": "postcards/2025/postcard-2025_130.webp",
+    // earlier stages of a work: the finished one is shown
+    "postcards/2024/postcard-2024_10.webp": "postcards/2024/postcard-2024_179.webp",
+    "postcards/2024/postcard-2024_11.webp": "postcards/2024/postcard-2024_118.webp",
+    "postcards/2024/postcard-2024_12.webp": "postcards/2024/postcard-2024_175.webp",
+    "postcards/2024/postcard-2024_13.webp": "postcards/2024/postcard-2024_177.webp",
+    "postcards/2024/postcard-2024_14.webp": "postcards/2024/postcard-2024_176.webp",
+    "postcards/2024/postcard-2024_34.webp": "postcards/2024/postcard-2024_178.webp",
+    "postcards/2024/postcard-2024_36.webp": "postcards/2024/postcard-2024_173.webp",
+    "postcards/2024/postcard-2024_37.webp": "postcards/2024/postcard-2024_171.webp",
+    "postcards/2024/postcard-2024_38.webp": "postcards/2024/postcard-2024_172.webp",
+    "postcards/2024/postcard-2024_39.webp": "postcards/2024/postcard-2024_185.webp",
+    "postcards/2024/postcard-2024_41.webp": "postcards/2024/postcard-2024_184.webp",
+    "postcards/2024/postcard-2024_43.webp": "postcards/2024/postcard-2024_98.webp",
+    "postcards/2024/postcard-2024_45.webp": "postcards/2024/postcard-2024_147.webp",
+    "postcards/2024/postcard-2024_47.webp": "postcards/2024/postcard-2024_155.webp",
+    "postcards/2024/postcard-2024_49.webp": "postcards/2024/postcard-2024_154.webp",
+    "postcards/2024/postcard-2024_50.webp": "postcards/2024/postcard-2024_165.webp",
+    "postcards/2024/postcard-2024_53.webp": "postcards/2024/postcard-2024_79.webp",
+    "postcards/2024/postcard-2024_56.webp": "postcards/2024/postcard-2024_144.webp",
+    "postcards/2024/postcard-2024_57.webp": "postcards/2024/postcard-2024_145.webp",
+    "postcards/2024/postcard-2024_61.webp": "postcards/2024/postcard-2024_77.webp",
+    "postcards/2024/postcard-2024_64.webp": "postcards/2024/postcard-2024_159.webp",
+    "postcards/2025/postcard-2025_56.webp": "postcards/2025/postcard-2025_57.webp",
+  };
   const LIST = (MANIFEST && MANIFEST.length)
-    ? MANIFEST.filter(w => !HIDDEN.has(typeof w === "string" ? w : w.file))
+    ? MANIFEST.filter(w => { const f = typeof w === "string" ? w : w.file; return !HIDDEN.has(f) && !SAME[f]; })
     : (FALLBACK.length ? FALLBACK : null);
   const USING_IMAGES = !!LIST;
 
@@ -574,8 +646,11 @@
     };
   }
 
+  // The 2022 postcards were photographed in the hand. assets/nohand/ holds flat versions without it (the originals stay in assets/works/).
+  const flat = (f, kind) => /^postcards\/2022\//.test(f) ? "assets/nohand/" + kind + "/2022/" + f.split("/").pop() : "assets/" + kind + "/" + f;
+
   const WORKS = USING_IMAGES
-    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:"assets/works/" + n.file + "?v=20261219", thumb:"assets/thumbs/" + n.file.replace(/\.[^.\/]+$/, "") + ".webp?v=20261219", el:null }; })
+    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:flat(n.file, "works") + "?v=20261222", thumb:flat(n.file.replace(/\.[^.\/]+$/, "") + ".webp", "thumbs") + "?v=20261222", el:null }; })
     : DEMO.map((w, i) => {
         const [h, wd] = DIMS[w.seed % DIMS.length];
         const category = CAT_ORDER[i % CAT_ORDER.length];
@@ -592,11 +667,11 @@
   const NEW_STAMP = WORKS.reduce((m, w) => (w.added && w.added > m) ? w.added : m, "");
   WORKS.forEach(w => { w.isNew = !!(NEW_STAMP && w.added === NEW_STAMP); });
 
-  document.getElementById("brandSub").textContent = USING_IMAGES ? "" : "demo";
+  document.getElementById("brandSub").textContent = USING_IMAGES ? "art & design" : "demo";
   if (HOME) {
     const nm = document.querySelector(".brand .name");
     const a = document.createElement("a");
-    a.href = HOME; a.textContent = nm.textContent; a.setAttribute("aria-label", "Back to QUADRAT");
+    a.href = HOME; a.setAttribute("aria-label", "Back to QUADRAT"); nm.removeAttribute("role"); nm.removeAttribute("aria-label");
     nm.textContent = ""; nm.appendChild(a);
   }
   /* the dev note is only shown in demo mode (hidden on the live gallery) */
@@ -1388,7 +1463,8 @@
   /* deep link: ?w=<key> opens that work directly (used by Pinterest pins etc.) */
   try {
     const wq = new URLSearchParams(location.search).get("w");
-    const hit = wq && WORKS.find(w => workKey(w) === wq);
+    const dup = wq && Object.keys(SAME).find(f => workKey({ file: f }) === wq);
+    const hit = wq && WORKS.find(w => dup ? w.file === SAME[dup] : workKey(w) === wq);
     if (hit) requestAnimationFrame(() => requestAnimationFrame(() => openLightbox(hit, "link")));
     else if (wq) setWorkParam(null);
   } catch (e) {}
