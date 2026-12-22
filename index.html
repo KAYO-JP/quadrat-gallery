@@ -246,6 +246,9 @@
     font-family:var(--ff); font-size:12px; font-weight:600; letter-spacing:-.01em; color:#111111;
   }
 
+  /* phones: never zoom the page itself (pinch / double-tap); pinching zooms the artwork or the canvas instead */
+  @media (hover:none){ html, body, .lb, .lb *:not(#lbImg), .topbar, .menuBtn, .zoomer, .arc, .filters{ touch-action:pan-x pan-y; } }
+
   /* ---------- lightbox ---------- */
   .lb{
     position:fixed; inset:0; z-index:60; display:grid; place-items:center;
@@ -650,7 +653,7 @@
   const flat = (f, kind) => /^postcards\/2022\//.test(f) ? "assets/nohand/" + kind + "/2022/" + f.split("/").pop() : "assets/" + kind + "/" + f;
 
   const WORKS = USING_IMAGES
-    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:flat(n.file, "works") + "?v=20261222", thumb:flat(n.file.replace(/\.[^.\/]+$/, "") + ".webp", "thumbs") + "?v=20261222", el:null }; })
+    ? LIST.map((raw, i) => { const n = norm(raw); return { id:i, ...n, src:flat(n.file, "works") + "?v=20261222b", thumb:flat(n.file.replace(/\.[^.\/]+$/, "") + ".webp", "thumbs") + "?v=20261222b", el:null }; })
     : DEMO.map((w, i) => {
         const [h, wd] = DIMS[w.seed % DIMS.length];
         const category = CAT_ORDER[i % CAT_ORDER.length];
@@ -1432,6 +1435,25 @@
   }
   lbImg.addEventListener("pointerup", endPointer);
   lbImg.addEventListener("pointercancel", endPointer);
+  /* pinch with one or both fingers outside the artwork: zoom the artwork, not the page */
+  let outer = null;
+  const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  lb.addEventListener("touchstart", e => {
+    if (e.touches.length !== 2 || ptrs.size > 1 || lbImg.hidden) return;
+    const t = e.touches, m = localPoint((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    outer = { d: gap(t) || 1, s: z.s,
+      x: Math.max(0, Math.min(lbImg.offsetWidth, m.x)), y: Math.max(0, Math.min(lbImg.offsetHeight, m.y)) };
+    drag = null; lbArt.classList.remove("dragging");
+  }, { passive:true });
+  document.addEventListener("touchmove", e => {
+    if (e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    if (outer && e.touches.length === 2) zoomAt(outer.s * gap(e.touches) / outer.d, outer.x, outer.y);
+  }, { passive:false });
+  ["touchend", "touchcancel"].forEach(n => document.addEventListener(n, e => { if (e.touches.length < 2) outer = null; }));
+  /* iOS sends its own pinch events: stop those too */
+  ["gesturestart", "gesturechange"].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive:false }));
+
   lbImg.addEventListener("wheel", e => {
     if (lbImg.hidden) return;
     e.preventDefault();
