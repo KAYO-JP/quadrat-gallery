@@ -562,7 +562,7 @@
   /* ---------------- categories ---------------- */
   const CAT_ORDER = ["postcards","poster","a4","canvas","digital-art","working-people","mochimono","kao","other"];
   const CAT_LABEL = {
-    postcards:"Postcards", poster:"Poster", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
+    postcards:"Mini Poster", poster:"Poster", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
     "working-people":"Working People", mochimono:"MOCHIMONO", kao:"KAO", other:"Other",
   };
 
@@ -638,7 +638,7 @@
       category: CAT_LABEL[p.category] ? p.category : "other",
       year: p.year || null,
       series: p.series || null,
-      title: p.title || prettify(p.file),
+      title: (p.title || prettify(p.file)).replace(/^Postcards?\b/, "Mini Poster"),   // shown as "Mini Poster"; file names and URLs stay "postcards"
       artist: p.artist || "",
       medium: p.medium || "",
       w: p.w || "", h: p.h || "",
@@ -1255,7 +1255,7 @@
   const lbClose = document.getElementById("lbClose");
   let lbWork = null, lastFocus = null;
 
-  const MINIPOSTER_TAG = "“Miniposter” — mass-produced by human hands.";
+  const MINIPOSTER_TAG = "“Mini Poster” — mass-produced by human hands.";
   /* size shown in the lightbox (a work can override it with "size" in works.js) */
   const SIZE_LABEL = {
     postcards:"Postcard  100 × 148 mm", a4:"A4  210 × 297 mm", poster:"A2  420 × 594 mm",
