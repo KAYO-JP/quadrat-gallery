@@ -65,11 +65,11 @@
 
   /* ---------- stage / plane ---------- */
   #stage{
-    position:fixed; inset:0; cursor:grab; touch-action:pinch-zoom;
+    position:fixed; inset:0; cursor:grab; touch-action:none;
     background:radial-gradient(120% 90% at 50% 0%, var(--paper) 40%, var(--paper-deep) 100%);
   }
   #stage.dragging{ cursor:grabbing; }
-  #plane{ position:absolute; top:0; left:0; will-change:transform; }
+  #plane{ position:absolute; top:0; left:0; transform-origin:0 0; will-change:transform; }
 
   .work{
     position:absolute; top:0; left:0;
@@ -132,41 +132,77 @@
   .brand .sub{ margin-top:9px; font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--muted); }
   .brand .sub:empty{ display:none; }
 
+  /* index menu: a solid column on the left (PC) / a drawer from the left (SP), so works never run behind the words */
+  :root{ --fl:"Helvetica Neue","Inter",Arial,"Noto Sans JP",sans-serif; --accent:#FF5F00; --menuW:216px; }
   .filters{
-    position:fixed; left:28px; right:28px; top:58px; z-index:30;
-    display:flex; flex-direction:column; gap:6px; align-items:flex-start;
-    pointer-events:none;
+    position:fixed; left:0; top:0; bottom:0; width:var(--menuW); z-index:30;
+    padding:76px 16px 28px 28px; background:var(--paper); overflow-y:auto; overscroll-behavior:contain;
   }
-  .filterrow{ display:flex; flex-wrap:wrap; gap:1px 2px; max-width:100%; }
+  .filterrow{ display:flex; flex-direction:column; }
   .filterrow[hidden]{ display:none; }
   .chip{
-    pointer-events:auto; border:0; background:none; cursor:pointer; font:inherit;
-    font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);
-    padding:8px 11px; min-height:32px; border-radius:100px; line-height:1;
-    transition:color .18s ease, background .18s ease;
+    position:relative; display:flex; align-items:baseline; justify-content:space-between; gap:10px; width:100%;
+    border:0; background:none; cursor:pointer; text-align:left; color:var(--muted);
+    font:600 13px/1.2 var(--fl); letter-spacing:-.005em; padding:9px 0; min-height:34px;
+    transition:color .18s ease;
   }
-  .chip:hover{ color:var(--ink); }
-  .chip[aria-pressed="true"]{ color:var(--ink); background:var(--chipsel); }
+  .chip small{ font:500 11px/1 var(--fl); color:var(--muted); font-variant-numeric:tabular-nums; }
+  @media (hover:hover){ .chip:hover{ color:var(--accent); } }
+  .chip:active{ color:var(--accent); }
+  .chip[aria-pressed="true"]{ color:var(--ink); }
+  .chip[aria-pressed="true"]::before{ content:""; position:absolute; left:-16px; top:50%; width:8px; height:8px; margin-top:-4px; background:var(--accent); }
   .chip:focus-visible{ outline:2px solid var(--ring); outline-offset:1px; }
-  .filterrow.sub .chip{ font-size:9px; color:var(--muted); }
-  .filterrow.sub .chip[aria-pressed="true"]{ color:var(--ink); }
-  .chip--new{ color:var(--ink); }
-  .chip--new::before{ content:"●"; font-size:6px; vertical-align:middle; margin-right:5px; }
-  .chip--new[aria-pressed="true"]{ background:var(--ink); color:var(--paper); }
+  .filterrow.sub{ padding:0 0 8px 14px; }
+  .filterrow.sub .chip{ font-size:12px; font-weight:500; padding:6px 0; min-height:28px; }
+  .filterrow.sub .chip[aria-pressed="true"]{ font-weight:700; }
+  .filterrow.sub .chip[aria-pressed="true"]::before{ left:-14px; width:6px; height:6px; margin-top:-3px; }
+  .topbar, .menuBtn, .menuScrim{ display:none; }
+
+  /* zoom buttons */
+  .zoomer{ position:fixed; right:24px; bottom:24px; z-index:29; display:flex; flex-direction:column; border:1px solid var(--line); background:var(--paper); }
+  .zoomer button{
+    width:44px; height:44px; padding:0; border:0; background:none; color:var(--ink); cursor:pointer;
+    font:500 20px/1 var(--fl); touch-action:manipulation;
+  }
+  .zoomer button + button{ border-top:1px solid var(--line); }
+  .zoomer #zReset{ height:32px; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+  @media (hover:hover){ .zoomer button:hover:not(:disabled){ background:var(--accent); color:#111; } }
+  .zoomer button:active:not(:disabled){ background:var(--accent); color:#111; }
+  .zoomer button:disabled{ opacity:.3; cursor:default; }
+  .zoomer button:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+
+  @media (max-width:760px){
+    .topbar{ display:block; position:fixed; left:0; right:0; top:0; height:52px; z-index:30; background:var(--paper); border-bottom:1px solid var(--line); }
+    .menuBtn{
+      display:flex; align-items:center; gap:8px; position:fixed; right:0; top:0; height:52px; z-index:32; padding:0 16px;
+      border:0; background:none; color:var(--ink); font:600 13px/1 var(--fl); letter-spacing:-.005em; cursor:pointer;
+    }
+    .menuBtn small{ font:500 11px/1 var(--fl); color:var(--muted); font-variant-numeric:tabular-nums; }
+    .menuBtn i{ font:500 18px/1 var(--fl); width:12px; text-align:center; }
+    .menuBtn:focus-visible{ outline:2px solid var(--ring); outline-offset:-4px; }
+    .filters{
+      top:52px; width:min(64vw,260px); padding:14px 20px 28px 32px; z-index:31;
+      transform:translateX(-101%); visibility:hidden; transition:transform .34s cubic-bezier(.16,1,.3,1), visibility 0s .34s;
+    }
+    .menu-open .filters{ transform:none; visibility:visible; transition:transform .34s cubic-bezier(.16,1,.3,1); border-right:0; }
+    .menu-open .menuScrim{ display:block; position:fixed; inset:52px 0 0 0; z-index:30; border:0; padding:0; background:rgba(0,0,0,.18); }
+    .chip{ font-size:15px; min-height:44px; padding:12px 0; }
+    .filterrow.sub .chip{ font-size:14px; min-height:40px; padding:10px 0; }
+    .zoomer{ right:12px; bottom:96px; }
+  }
 
   .status{
     position:fixed; right:24px; top:22px; z-index:31;
     display:flex; align-items:center; gap:14px;
-    background:var(--paper); border-radius:999px; padding:4px 4px 4px 14px;
-    box-shadow:0 0 0 1px rgba(0,0,0,.06);
+    background:var(--paper); padding:7px 12px;
   }
-  .status{ padding:6px 16px; }
-  .status .count{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .status .count b{ color:var(--ink); font-weight:500; }
+  .status .count{ font:500 12px/1 var(--fl); letter-spacing:-.005em; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .status .count b{ color:var(--ink); font-weight:700; }
 
   .hint{
     position:fixed; left:50%; bottom:26px; z-index:25; transform:translateX(-50%);
-    font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted);
+    font:600 12px/1 var(--fl); letter-spacing:-.005em; color:var(--ink); white-space:nowrap;
+    background:var(--paper); padding:8px 12px;
     transition:opacity .6s ease; pointer-events:none; text-align:center;
   }
   .hint.gone{ opacity:0; }
@@ -274,11 +310,8 @@
     .swatch{ width:32px; height:32px; margin:-16px 0 0 -16px; }
     .brand .name{ font-size:14px; letter-spacing:.3em; }
     .brand .sub{ display:none; }
-    .brand{ left:16px; }
-    .status{ display:none; }            /* SP: hide the count so the filter chips get the full width */
-    .filters{ left:14px; right:14px; top:46px; gap:4px; }
-    .filterrow{ flex-wrap:wrap; }       /* SP: wrap onto a 2nd line so every category stays visible */
-    .chip{ font-size:9px; padding:4px 7px; min-height:28px; white-space:nowrap; }
+    .brand{ left:16px; top:19px; z-index:32; }
+    .status{ display:none; }            /* SP: the count is shown in the filter button instead */
     .lb{ place-items:start center; overflow-y:auto; }
     .lb__close{                                      /* SP: visible close button, pinned top-right */
       position:fixed; top:12px; right:12px; z-index:3; width:40px; height:40px; font-size:15px;
@@ -301,12 +334,12 @@
     }
     .lb__prev{ left:6px; } .lb__next{ right:6px; }
     .lb__card{ padding-bottom:26px; }
-    .hint{ bottom:118px; }
+    .hint{ bottom:auto; top:64px; }
     .arcLabel{ bottom:150px; }
   }
 
   .reduce .work, .reduce .work__frame, .reduce .work__frame canvas, .reduce .work__frame img,
-  .reduce .swatch, .reduce .lb, .reduce .lb__card, .reduce .chip{ transition:none !important; }
+  .reduce .swatch, .reduce .lb, .reduce .lb__card, .reduce .chip, .reduce .filters{ transition:none !important; }
 
   /* memory: phones skip the per-image drop-shadow (900+ filtered images crash mobile browsers) */
   @media (hover:none), (max-width:760px){ .work--cutout .work__frame img{ filter:none; } }
@@ -338,16 +371,24 @@
   <div class="sub" id="brandSub">gallery</div>
 </div>
 
+<div class="topbar" aria-hidden="true"></div>
+<button class="menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="filters"><span id="menuLabel">All</span><small id="menuCount"></small><i id="menuMark" aria-hidden="true">+</i></button>
+<button class="menuScrim" id="menuScrim" type="button" tabindex="-1" aria-label="Close menu"></button>
 <nav class="filters" id="filters" aria-label="Filters">
   <div class="filterrow" id="cats" role="group" aria-label="Filter by category"></div>
-  <div class="filterrow sub" id="subrow" role="group" aria-label="Filter by year or series" hidden></div>
 </nav>
+
+<div class="zoomer" id="zoomer" role="group" aria-label="Zoom">
+  <button type="button" id="zIn" aria-label="Zoom in">+</button>
+  <button type="button" id="zReset" aria-label="Reset zoom">100</button>
+  <button type="button" id="zOut" aria-label="Zoom out">&minus;</button>
+</div>
 
 <div class="status">
   <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
 </div>
 
-<p class="hint" id="hint">drag to explore &middot; scroll to pan</p>
+<p class="hint" id="hint">Drag to explore &middot; Scroll to pan</p>
 
 <div class="arc" id="arc" role="radiogroup" aria-label="Filter works by colour"></div>
 <div class="arcLabel" id="arcLabel" aria-hidden="true"></div>
@@ -421,7 +462,23 @@
     // "postcards/2023/example.jpg", ...
   ];
   const MANIFEST = Array.isArray(window.QUADRAT_WORKS) ? window.QUADRAT_WORKS : null;
-  const LIST = (MANIFEST && MANIFEST.length) ? MANIFEST : (FALLBACK.length ? FALLBACK : null);
+  // Not shown in the gallery: photos of many postcards laid out together, and cut-outs that lost their paper
+  // so only a shape is left (the files stay in assets/works/).
+  // Kept here, not in works.js, because build.command rewrites works.js. To bring one back, delete its line.
+  const HIDDEN = new Set([
+    "postcards/2025/postcard-2025_105.webp",
+    "postcards/2025/postcard-2025_106.webp",
+    "postcards/2024/postcard-2024_1.webp",
+    "postcards/2024/postcard-2024_2.webp",
+    "postcards/2024/postcard-2024_138.webp",
+    "postcards/2024/postcard-2024_139.webp",
+    "postcards/2024/postcard-2024_140.webp",
+    "postcards/2024/postcard-2024_44.webp",
+    "postcards/2024/postcard-2024_62.webp",
+  ]);
+  const LIST = (MANIFEST && MANIFEST.length)
+    ? MANIFEST.filter(w => !HIDDEN.has(typeof w === "string" ? w : w.file))
+    : (FALLBACK.length ? FALLBACK : null);
   const USING_IMAGES = !!LIST;
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -747,20 +804,54 @@
   }
 
   /* ---------------- camera ---------------- */
-  const cam = { x:0, y:0 }, vel = { x:0, y:0 };
+  const cam = { x:0, y:0, s:1 }, vel = { x:0, y:0 };   // s = zoom of the canvas
+  const zMin = () => innerWidth < 760 ? 0.3 : 0.2, Z_MAX = 1.6;
+  const menuW = () => innerWidth <= 760 ? 0 : document.getElementById("filters").offsetWidth;   // PC: the left column covers this much
   let tween = null;
   function clampCam() {
-    const vw = innerWidth, vh = innerHeight, slack = 170;
-    cam.x = bounds.maxX + 2 * slack < vw ? (vw - bounds.maxX) / 2 : Math.max(vw - bounds.maxX - slack, Math.min(slack, cam.x));
-    cam.y = bounds.maxY + 2 * slack < vh ? (vh - bounds.maxY) / 2 : Math.max(vh - bounds.maxY - slack, Math.min(slack, cam.y));
+    const l = menuW(), vw = innerWidth - l, vh = innerHeight, slack = 170, W = bounds.maxX * cam.s, H = bounds.maxY * cam.s;
+    cam.x = W + 2 * slack < vw ? l + (vw - W) / 2 : Math.max(innerWidth - W - slack, Math.min(l + slack, cam.x));
+    cam.y = H + 2 * slack < vh ? (vh - H) / 2 : Math.max(vh - H - slack, Math.min(slack, cam.y));
   }
-  function render() { plane.style.transform = "translate3d(" + cam.x + "px," + cam.y + "px,0)"; scheduleCull(); }
+  function render() { plane.style.transform = "translate3d(" + cam.x + "px," + cam.y + "px,0) scale(" + cam.s + ")"; scheduleCull(); }
+
+  /* ---------------- zoom ---------------- */
+  const zIn = document.getElementById("zIn"), zOut = document.getElementById("zOut"), zReset = document.getElementById("zReset");
+  let sharpT;
+  function syncZoom() {
+    zReset.textContent = Math.round(cam.s * 100);
+    zIn.disabled = cam.s >= Z_MAX - .001; zOut.disabled = cam.s <= zMin() + .001;
+    clearTimeout(sharpT);                       // re-draw the layer at the new size once zooming stops (keeps it crisp)
+    sharpT = setTimeout(() => { plane.style.willChange = "auto"; requestAnimationFrame(() => requestAnimationFrame(() => { plane.style.willChange = ""; })); }, 220);
+  }
+  function setZoom(s, px, py) {                 // keeps the point under (px,py) where it is
+    s = Math.max(zMin(), Math.min(Z_MAX, s));
+    const k = s / cam.s;
+    cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; cam.s = s;
+    clampCam(); render(); syncZoom();
+  }
+  function zoomTo(target) {
+    userTouched = true; dismissHint(); vel.x = vel.y = 0;
+    target = Math.max(zMin(), Math.min(Z_MAX, target));
+    const px = menuW() + (innerWidth - menuW()) / 2, py = innerHeight / 2, s0 = cam.s, t0 = performance.now();
+    if (REDUCE) { tween = null; setZoom(target, px, py); return; }
+    const step = now => {
+      if (tween !== step) return;
+      const p = Math.max(0, Math.min(1, (now - t0) / 320)), e = 1 - Math.pow(1 - p, 3);
+      setZoom(s0 * Math.pow(target / s0, e), px, py);
+      if (p < 1) requestAnimationFrame(step); else tween = null;
+    };
+    tween = step; requestAnimationFrame(step);
+  }
+  zIn.addEventListener("click", () => zoomTo(cam.s * 1.5));
+  zOut.addEventListener("click", () => zoomTo(cam.s / 1.5));
+  zReset.addEventListener("click", () => zoomTo(1));
   var cullQueued = false;
   function scheduleCull() { if (!cullQueued) { cullQueued = true; requestAnimationFrame(cull); } }
   function cull() {
     cullQueued = false;
-    const m = Math.max(innerWidth, innerHeight) * 0.9;            // keep ~1 screen of margin around the view
-    const x0 = -cam.x - m, y0 = -cam.y - m, x1 = -cam.x + innerWidth + m, y1 = -cam.y + innerHeight + m;
+    const m = Math.max(innerWidth, innerHeight) * (cam.s < 0.6 ? 0.4 : 0.9);   // keep a margin around the view (smaller when zoomed out, to save memory)
+    const x0 = -cam.x / cam.s - m, y0 = -cam.y / cam.s - m, x1 = (innerWidth - cam.x) / cam.s + m, y1 = (innerHeight - cam.y) / cam.s + m;
     for (const w of WORKS) {
       if (!w.el) continue;
       const art = parseFloat(w.el.style.getPropertyValue("--art")) || 168;
@@ -770,26 +861,27 @@
   }
   addEventListener("resize", scheduleCull);
   function centreBounds(animate) {
-    const tx = (innerWidth - bounds.maxX) / 2, ty = (innerHeight - bounds.maxY) / 2;
+    const l = menuW(), tx = l + (innerWidth - l - bounds.maxX * cam.s) / 2, ty = (innerHeight - bounds.maxY * cam.s) / 2;
     if (animate && !REDUCE) tweenTo(tx, ty);
     else { cam.x = tx; cam.y = ty; clampCam(); render(); }
   }
   function tweenTo(tx, ty) {
     const sx = cam.x, sy = cam.y, t0 = performance.now(), d = 640;
-    tween = (now) => {
-      const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3);
+    const step = (now) => {
+      if (tween !== step) return;
+      const p = Math.max(0, Math.min(1, (now - t0) / d)), e = 1 - Math.pow(1 - p, 3);
       cam.x = sx + (tx - sx) * e; cam.y = sy + (ty - sy) * e; render();
-      if (p < 1) requestAnimationFrame(tween); else tween = null;
+      if (p < 1) requestAnimationFrame(step); else tween = null;
     };
-    requestAnimationFrame(tween);
+    tween = step; requestAnimationFrame(step);
   }
   // When a work tile is focused (Tab, or the arrow-key pan above) and it's fully or
   // partly outside the current viewport, pan just enough to bring it into view —
   // #stage isn't a native scroll container, so the browser can't do this on its own.
   function ensureVisible(work) {
     const art = parseFloat(work.el.style.getPropertyValue("--art")) || 168;
-    const m = 30, left = work.tx, top = work.ty, right = left + art + 22, bottom = top + art + 22 + 50;
-    const vx0 = -cam.x, vy0 = -cam.y, vx1 = vx0 + innerWidth, vy1 = vy0 + innerHeight;
+    const m = 30, s = cam.s, left = work.tx * s + cam.x, top = work.ty * s + cam.y, right = left + (art + 22) * s, bottom = top + (art + 72) * s;
+    const vx0 = menuW(), vy0 = innerWidth <= 760 ? 52 : 0, vx1 = innerWidth, vy1 = innerHeight;
     let dx = 0, dy = 0;
     if (left < vx0 + m) dx = (vx0 + m) - left; else if (right > vx1 - m) dx = (vx1 - m) - right;
     if (top < vy0 + m) dy = (vy0 + m) - top; else if (bottom > vy1 - m) dy = (vy1 - m) - bottom;
@@ -807,8 +899,23 @@
 
   /* ---------------- drag / wheel ---------------- */
   let dragging = false, panned = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  const touches = new Map();      // active pointers; two of them = pinch
+  let pinchGap = 0, pinchX = 0, pinchY = 0;
+  function readPinch() {
+    const [a, b] = [...touches.values()];
+    return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
   stage.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
+    if (e.isPrimary) touches.clear();
+    touches.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (touches.size === 2) {
+      const p = readPinch(); pinchGap = p.d; pinchX = p.x; pinchY = p.y;
+      dragging = true; panned = true; tween = null; vel.x = vel.y = 0; dismissHint();
+      touches.forEach((_, id) => { try { stage.setPointerCapture(id); } catch (_) {} });
+      return;
+    }
+    if (touches.size > 2) return;
     userTouched = true; dragging = true; panned = false; tween = null;
     lastX = downX = e.clientX; lastY = downY = e.clientY; vel.x = vel.y = 0;
     // Pointer capture is deferred until real movement is seen (below) — capturing
@@ -816,7 +923,15 @@
     // plain click on a work tile, so openLightbox() would never fire.
   });
   stage.addEventListener("pointermove", e => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x:e.clientX, y:e.clientY });
     if (!dragging) return;
+    if (touches.size >= 2) {
+      const p = readPinch();
+      cam.x += p.x - pinchX; cam.y += p.y - pinchY;
+      setZoom(cam.s * p.d / pinchGap, p.x, p.y);
+      pinchGap = p.d; pinchX = p.x; pinchY = p.y;
+      return;
+    }
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
     cam.x += dx; cam.y += dy;
@@ -829,15 +944,23 @@
     clampCam(); render();
   });
   const endDrag = e => {
+    touches.delete(e.pointerId);
     if (!dragging) return;
+    if (touches.size) {            // one finger left after a pinch: carry on dragging from there
+      const p = [...touches.values()][0]; lastX = p.x; lastY = p.y; vel.x = vel.y = 0; return;
+    }
     dragging = false; stage.classList.remove("dragging");
     try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
   };
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
-  addEventListener("blur", () => { dragging = false; stage.classList.remove("dragging"); });   // safety net: a mouseup outside the window can be missed
+  addEventListener("blur", () => { touches.clear(); dragging = false; stage.classList.remove("dragging"); });   // safety net: a mouseup outside the window can be missed
   stage.addEventListener("wheel", e => {
-    if (e.ctrlKey) return;   // let the browser handle pinch/ctrl+wheel zoom instead of panning
+    if (e.ctrlKey || e.metaKey) {   // trackpad pinch (arrives as ctrl+wheel) or ctrl/cmd + wheel: zoom around the pointer
+      e.preventDefault(); userTouched = true; tween = null; vel.x = vel.y = 0; dismissHint();
+      setZoom(cam.s * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01), e.clientX, e.clientY);
+      return;
+    }
     e.preventDefault(); userTouched = true; tween = null;
     cam.x -= e.deltaX * 0.9; cam.y -= e.deltaY * 0.9;
     vel.x = REDUCE ? 0 : -e.deltaX * 0.28; vel.y = REDUCE ? 0 : -e.deltaY * 0.28;
@@ -850,6 +973,11 @@
   const PAN_STEP = 90;
   addEventListener("keydown", e => {
     if (lb.classList.contains("open")) return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === "+" || e.key === "=" || e.key === ";") { zoomTo(cam.s * 1.5); return; }
+      if (e.key === "-") { zoomTo(cam.s / 1.5); return; }
+      if (e.key === "0") { zoomTo(1); return; }
+    }
     if (!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) return;
     const a = document.activeElement;
     if (a && a.closest(".filters, .arc, .lb")) return;
@@ -863,6 +991,7 @@
 
   /* ---------------- hint ---------------- */
   const hint = document.getElementById("hint");
+  if (matchMedia("(pointer:coarse)").matches) hint.textContent = "Drag to explore · Pinch to zoom";
   let hintGone = false;
   function dismissHint() { if (!hintGone) { hintGone = true; hint.classList.add("gone"); } }
   setTimeout(dismissHint, 7000);
@@ -871,7 +1000,18 @@
   let activeCat = null, activeYear = null, activeSeries = null, activeFamily = null;
   const countEl = document.getElementById("count");
   const catsRow = document.getElementById("cats");
-  const subRow = document.getElementById("subrow");
+  const subRow = document.createElement("div");      // years / series, opened under the chosen category
+  subRow.className = "filterrow sub"; subRow.setAttribute("role", "group"); subRow.setAttribute("aria-label", "Filter by year or series");
+  /* SP: the menu is a drawer from the left */
+  const menuBtn = document.getElementById("menuBtn");
+  function setMenu(open) {
+    document.documentElement.classList.toggle("menu-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    document.getElementById("menuMark").textContent = open ? "−" : "+";
+  }
+  menuBtn.addEventListener("click", () => { dismissHint(); setMenu(menuBtn.getAttribute("aria-expanded") !== "true"); });
+  document.getElementById("menuScrim").addEventListener("click", () => setMenu(false));
+  addEventListener("keydown", e => { if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") { setMenu(false); menuBtn.focus(); } });
 
   function listBefore(skip) {
     let l = order.map(id => WORKS[id]);
@@ -894,71 +1034,60 @@
     if (activeFamily && !fPool.some(w => w.family === activeFamily)) activeFamily = null;
   }
 
-  function chip(row, label, active, onClick) {
+  function chip(row, label, active, n, onClick) {
     const b = document.createElement("button");
     b.className = "chip"; b.type = "button"; b.textContent = label;
+    const c = document.createElement("small"); c.textContent = n; b.appendChild(c);
     b.setAttribute("aria-pressed", String(!!active));
-    b.addEventListener("click", () => { userTouched = true; dismissHint(); onClick(); });
+    b.addEventListener("click", () => {
+      userTouched = true; dismissHint(); onClick();
+      if (row === subRow || subRow.hidden) setMenu(false);   // SP: nothing more to choose, so show the works
+    });
     row.appendChild(b);
     return b;
   }
   // Activating a chip rebuilds the whole row from scratch (below), which would
   // otherwise silently drop keyboard focus back to <body>. Keep it on the chip
   // that ends up "pressed" so Tab/Enter users aren't dropped out of the row.
-  function refocusPressed(row, hadFocus) {
-    if (!hadFocus) return;
-    const b = row.querySelector('[aria-pressed="true"]');
-    if (b) b.focus();
-  }
-
+  let menuFocus = false;
   function buildCats() {
-    const hadFocus = catsRow.contains(document.activeElement);
+    menuFocus = catsRow.contains(document.activeElement);
     const present = CAT_ORDER.filter(c => WORKS.some(w => w.category === c));
-    const hasNew = WORKS.some(w => w.isNew);
+    const nNew = WORKS.filter(w => w.isNew).length;
     catsRow.innerHTML = "";
-    if (present.length < 2 && !hasNew) return;
-    if (hasNew) {
-      chip(catsRow, "New", activeCat === "__new__", () => {
-        activeCat = activeCat === "__new__" ? null : "__new__";
-        activeYear = null; activeSeries = null; applyFilter(true);
-      });
-      catsRow.firstChild.classList.add("chip--new");
-    }
-    chip(catsRow, "All", activeCat === null, () => {
+    if (present.length < 2 && !nNew) return;
+    chip(catsRow, "All", activeCat === null, WORKS.length, () => {
       activeCat = null; activeYear = null; activeSeries = null; applyFilter(true);
     });
-    present.forEach(c => chip(catsRow, CAT_LABEL[c], activeCat === c, () => {
+    if (nNew) chip(catsRow, "New", activeCat === "__new__", nNew, () => {
+      activeCat = activeCat === "__new__" ? null : "__new__";
+      activeYear = null; activeSeries = null; applyFilter(true);
+    });
+    present.forEach(c => chip(catsRow, CAT_LABEL[c], activeCat === c, WORKS.filter(w => w.category === c).length, () => {
       activeCat = activeCat === c ? null : c;
       activeYear = null; activeSeries = null;   // category context resets the sub-filter
       applyFilter(true);
     }));
-    refocusPressed(catsRow, hadFocus);
   }
 
   function buildSubrow() {
-    const hadFocus = subRow.contains(document.activeElement);
     subRow.innerHTML = "";
-    if (activeCat === "__new__") { subRow.hidden = true; return; }
+    const pool = activeCat && activeCat !== "__new__" ? WORKS.filter(w => w.category === activeCat) : [];
     if (activeCat === "mochimono") {
-      const ss = [...new Set(WORKS.filter(w => w.category === "mochimono" && w.series).map(w => w.series))].sort();
-      if (ss.length > 1) {
-        chip(subRow, "All", activeSeries === null, () => { activeSeries = null; applyFilter(true); });
-        ss.forEach(s => chip(subRow, "No. " + s, activeSeries === s, () => {
-          activeSeries = activeSeries === s ? null : s; applyFilter(true);
-        }));
-      }
+      const ss = [...new Set(pool.map(w => w.series).filter(Boolean))].sort();
+      if (ss.length > 1) ss.forEach(s => chip(subRow, "No. " + s, activeSeries === s, pool.filter(w => w.series === s).length, () => {
+        activeSeries = activeSeries === s ? null : s; applyFilter(true);
+      }));
     } else {
-      const pool = activeCat ? WORKS.filter(w => w.category === activeCat) : WORKS;
-      const ys = [...new Set(pool.map(w => w.year).filter(Boolean))].sort();
-      if (ys.length > 1) {
-        chip(subRow, "All years", activeYear === null, () => { activeYear = null; applyFilter(true); });
-        ys.forEach(y => chip(subRow, String(y), activeYear === y, () => {
-          activeYear = activeYear === y ? null : y; applyFilter(true);
-        }));
-      }
+      const ys = [...new Set(pool.map(w => w.year).filter(Boolean))].sort().reverse();   // newest first
+      if (ys.length > 1) ys.forEach(y => chip(subRow, String(y), activeYear === y, pool.filter(w => w.year === y).length, () => {
+        activeYear = activeYear === y ? null : y; applyFilter(true);
+      }));
     }
     subRow.hidden = subRow.children.length === 0;
-    refocusPressed(subRow, hadFocus);
+    const on = catsRow.querySelector('[aria-pressed="true"]');
+    if (on && !subRow.hidden) on.after(subRow);
+    if (menuFocus) { const p = catsRow.querySelectorAll('[aria-pressed="true"]'); if (p.length) p[p.length - 1].focus(); }
   }
 
   /* ---------------- colour arc ---------------- */
@@ -1031,6 +1160,10 @@
     if (activeFamily) bits.push((FAMILIES.find(f => f.id === activeFamily) || {}).label);
     countEl.innerHTML = "<b>" + list.length + "</b> " + (list.length === 1 ? "work" : "works")
       + (bits.length ? " &middot; " + bits.join(" &middot; ") : "");
+    document.getElementById("menuLabel").textContent = bits.length ? bits.map((b, i) => i ? b : String(b)[0].toUpperCase() + String(b).slice(1)).join(" / ") : "All";
+    document.getElementById("menuCount").textContent = list.length;
+    if (list.length <= 40) cam.s = 1;            // a small set is laid out large, so start it at 100%
+    syncZoom();
     const filtered = !!(activeCat || activeYear || activeSeries || activeFamily);
     layout(list, filtered);
     reveal(list);
@@ -1057,6 +1190,7 @@
   const bgLayers = [document.getElementById("skiplink"), document.getElementById("main"),
     document.querySelector(".brand"), document.getElementById("filters"),
     document.querySelector(".status"), document.getElementById("hint"),
+    document.getElementById("menuBtn"), document.getElementById("zoomer"),
     document.getElementById("arc")].filter(Boolean);
 
   /* per-work deep link: ?w=<key> opens that work's lightbox (key = file path without extension, "/" -> "-") */
@@ -1233,7 +1367,8 @@
   /* ---------------- go ---------------- */
   let rzT, rzNarrow = innerWidth < 760;
   addEventListener("resize", () => {
-    clampCam(); render();
+    if (innerWidth > 760) setMenu(false);
+    cam.s = Math.max(zMin(), cam.s); syncZoom(); clampCam(); render();
     clearTimeout(rzT);
     rzT = setTimeout(() => {
       const n = innerWidth < 760;
