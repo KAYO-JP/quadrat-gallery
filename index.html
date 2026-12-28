@@ -225,6 +225,7 @@
     transition:top .18s ease;
   }
   .skiplink:focus{ top:12px; }
+  .vh{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 
   /* ---------- colour arc ---------- */
   .arc{ position:fixed; left:50%; bottom:-120px; width:2px; height:2px; --R:300px; transform:translateX(-50%); z-index:28; pointer-events:none; }
@@ -311,7 +312,7 @@
   .lb__ask-a:hover, .lb__ask-a:focus-visible{ background:var(--ink); color:var(--paper); }
 
   @media (max-width:760px){
-    .arc{ --R:210px; bottom:-96px; }
+    .arc{ --R:min(196px, calc((50vw - 24px) * 1.15)); bottom:-64px; }   /* both ends stay on the screen */
     .swatch{ width:32px; height:32px; margin:-16px 0 0 -16px; }
     .brand .name{ width:118px; height:15px; }
     .brand .sub{ display:none; }
@@ -371,6 +372,7 @@
   </p>
 </noscript>
 
+<h1 class="vh">QUADRAT Gallery</h1>
 <div class="brand">
   <div class="name" role="img" aria-label="QUADRAT"></div>
   <div class="sub" id="brandSub">gallery</div>
@@ -562,7 +564,7 @@
   /* ---------------- categories ---------------- */
   const CAT_ORDER = ["postcards","poster","a4","canvas","digital-art","working-people","mochimono","kao","other"];
   const CAT_LABEL = {
-    postcards:"Mini Poster", poster:"Poster", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
+    postcards:"MiniPoster", poster:"Poster", a4:"A4", canvas:"Canvas", "digital-art":"Digital Art",
     "working-people":"Working People", mochimono:"MOCHIMONO", kao:"KAO", other:"Other",
   };
 
@@ -638,7 +640,7 @@
       category: CAT_LABEL[p.category] ? p.category : "other",
       year: p.year || null,
       series: p.series || null,
-      title: (p.title || prettify(p.file)).replace(/^Postcards?\b/, "Mini Poster"),   // shown as "Mini Poster"; file names and URLs stay "postcards"
+      title: (p.title || prettify(p.file)).replace(/^Postcards?\b/, "MiniPoster"),   // shown as "MiniPoster"; file names and URLs stay "postcards"
       artist: p.artist || "",
       medium: p.medium || "",
       w: p.w || "", h: p.h || "",
@@ -1255,7 +1257,7 @@
   const lbClose = document.getElementById("lbClose");
   let lbWork = null, lastFocus = null;
 
-  const MINIPOSTER_TAG = "“Mini Poster” — mass-produced by human hands.";
+  const MINIPOSTER_TAG = "“MiniPoster” — mass-produced by human hands.";
   /* size shown in the lightbox (a work can override it with "size" in works.js) */
   const SIZE_LABEL = {
     postcards:"Postcard  100 × 148 mm", a4:"A4  210 × 297 mm", poster:"A2  420 × 594 mm",
