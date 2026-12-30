@@ -373,6 +373,7 @@
 
   .navroom{ margin-top:12px; padding-top:18px; border-top:1px solid var(--line); text-decoration:none; }
 
+  .status .btn + .btn{ margin-left:-6px; }
   .status .btn{ min-height:36px; padding:0 14px; font-size:12px; }
   .pickbar{
     position:fixed; left:var(--menuW); right:0; bottom:0; z-index:33; display:flex; align-items:center; gap:8px;
@@ -406,13 +407,19 @@
   .askd__msg{ margin:16px 0; padding:12px; border:1px solid var(--line); font-size:14px; line-height:1.8; user-select:text; -webkit-user-select:text; }
   .askd__msg span{ white-space:nowrap; }
   .askd__note{ margin:12px 0 16px; font-size:12px; line-height:1.7; color:var(--muted); }
+  #howH{ outline:0; }
+  .how{ margin:0 0 8px; padding:0; list-style:none; counter-reset:h; font-size:14px; line-height:1.7; }
+  .how li{ counter-increment:h; position:relative; padding:12px 0 12px 32px; border-top:1px solid var(--line); }
+  .how li::before{ content:counter(h); position:absolute; left:4px; font-weight:700; }
+  .how b{ display:block; }
   .askd .btn{ width:100%; margin-top:8px; white-space:normal; }
 
   @media (max-width:760px){
-    .status{ display:block; right:auto; left:12px; top:auto; bottom:164px; padding:0; }
+    .status{ display:flex; gap:8px; right:auto; left:12px; top:auto; bottom:164px; padding:0; }
     .menu-open .status{ display:none; }
     .status .count{ display:none; }
     .status .btn{ min-height:44px; }
+    .status .btn + .btn{ margin-left:0; }
     .pickbar{ left:0; flex-wrap:wrap; padding:8px 12px max(12px, env(safe-area-inset-bottom)); }
     .pickbar .btn{ padding:0 12px; }
     .pickbar #pbAsk, .pickbar #pbRoom{ flex:1 1 0; }
@@ -455,6 +462,7 @@
 <div class="status">
   <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
   <button class="btn" id="pickBtn" type="button"></button>
+  <button class="btn" id="howBtn" type="button"></button>
 </div>
 
 <div class="pickbar" id="pickbar" role="group" hidden>
@@ -463,6 +471,12 @@
   <a class="btn" id="pbRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_pick"></a>
   <button class="btn" id="pbEnd" type="button"></button>
 </div>
+
+<dialog class="askd" id="howd" aria-labelledby="howH">
+  <h2 id="howH" tabindex="-1" autofocus></h2>
+  <ol class="how" id="howList"></ol>
+  <button class="btn" id="howClose" type="button"></button>
+</dialog>
 
 <dialog class="askd" id="askd" aria-labelledby="askH">
   <h2 id="askH"></h2>
@@ -1563,7 +1577,15 @@
   /* ---------------- pick works: ask about them together / hang them in the room app ---------------- */
   const $id = id => document.getElementById(id);
   const JA = /^ja/i.test(navigator.language || "ja");
+  const TOUCH = matchMedia("(pointer:coarse)").matches, TAP = JA ? (TOUCH ? "タップ" : "クリック") : (TOUCH ? "Tap" : "Click");
   const T = JA ? {
+    how:"使い方", steps:[
+      ["作品をさがす", TOUCH ? "指でなぞると動き、2本の指で大きさが変わります。種類や年はメニューから、色は下の丸からえらべます。" : "ドラッグやスクロールで動きます。種類や年は左のメニューから、色は下の丸からえらべます。"],
+      ["作品を大きく見る", "作品を" + TAP + "すると、大きくなります。"],
+      ["まとめてえらぶ", "「気になる作品をえらぶ」を押してから、MiniPosterを" + TAP + "します。9点までえらべます。"],
+      ["作品について聞く", "えらんだ作品の番号が入った文をコピーして、InstagramのDMに貼り付けて送れます。"],
+      ["部屋に飾ってみる", "2025・2026年の作品を、額に入れて部屋に飾って見られます。"],
+    ],
     pick:"気になる作品をえらぶ", tap:"気になる作品をタップ", n:c => c + "点えらびました", end:"おわる", full:"えらべるのは9点までです",
     add:"＋ 気になる作品に入れる", added:"✓ 気になる作品に入れました", one:"この作品について聞く", ask:"作品について聞く", room:"部屋に飾ってみる ↗",
     roomPart:c => "部屋に飾ってみる（2025・2026年の" + c + "点） ↗", dm:"文をコピーしてInstagramのDMへ", close:"とじる", off:"はずす",
@@ -1571,6 +1593,13 @@
     note:"DMがひらいたら、貼り付けて送ってください。一点ものなので、手元にないこともあります。",
     ok:"コピーしました。DMに貼り付けて送ってください。", ng:"コピーできませんでした。上の文を長押しでコピーしてください。",
   } : {
+    how:"How to use", steps:[
+      ["Look around", TOUCH ? "Drag to move and pinch to zoom. Choose a type or year from the menu, or a colour from the circles below." : "Drag or scroll to move. Choose a type or year from the menu on the left, or a colour from the circles below."],
+      ["See a work up close", TAP + " a work to enlarge it."],
+      ["Select several", "Press “Select works”, then " + TAP.toLowerCase() + " the MiniPosters you like, up to 9."],
+      ["Ask about them", "Copy a message with the work numbers, then paste it into an Instagram DM."],
+      ["Try it in a room", "See works from 2025 and 2026 framed on a wall. The room page is in Japanese."],
+    ],
     pick:"Select works", tap:"Tap the works you like", n:c => c + " selected", end:"Done", full:"You can select up to 9 works",
     add:"+ Add to my selection", added:"✓ In my selection", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
     roomPart:c => "Try in a room (" + c + " from 2025–26) ↗", dm:"Copy the message and open Instagram DM", close:"Close", off:"Remove",
@@ -1637,6 +1666,13 @@
   $id("pbAsk").addEventListener("click", openAsk);
   $id("lbPick").addEventListener("click", () => togglePick(lbWork));
   $id("lbAskBtn").addEventListener("click", () => { togglePick(lbWork, true); openAsk(); });
+  const howd = $id("howd");
+  $id("howBtn").textContent = $id("howH").textContent = T.how; $id("howClose").textContent = T.close;
+  $id("howList").innerHTML = T.steps.map(([h, t]) => "<li><b>" + escapeHtml(h) + "</b>" + escapeHtml(t) + "</li>").join("");
+  $id("howBtn").addEventListener("click", () => howd.showModal());
+  $id("howClose").addEventListener("click", () => howd.close());
+  howd.addEventListener("click", e => { if (e.target === howd) howd.close(); });
+  howd.addEventListener("keydown", e => e.stopPropagation());
   $id("askClose").addEventListener("click", () => askd.close());
   askd.addEventListener("click", e => { if (e.target === askd) askd.close(); });
   askd.addEventListener("keydown", e => e.stopPropagation());      // keys in the dialog must not move the gallery behind it
