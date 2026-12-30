@@ -380,26 +380,52 @@
     border:0; background:var(--paper); color:var(--ink); cursor:pointer; font:600 13px/1 var(--fl); font-variant-numeric:tabular-nums; touch-action:manipulation;
   }
   .heartBtn b:empty{ display:none; }
-  .heartBtn.has .heart, .heartBtn[aria-pressed="true"] .heart, .is-picked .heart, .btn[aria-pressed="true"] .heart{ fill:var(--accent); stroke:var(--accent); }
+  .heartBtn.has .heart, .is-picked .heart, .btn[aria-pressed="true"] .heart{ fill:var(--accent); stroke:var(--accent); }
   @media (hover:hover){ .heartBtn:hover .heart{ stroke:var(--accent); } }
   .heartBtn:focus-visible{ outline:2px solid var(--ring); outline-offset:-4px; }
   .status{ right:92px; }
   .btn .heart{ width:20px; height:20px; }
   #lbPick[aria-pressed="true"]{ background:var(--paper); border-color:var(--ink); color:var(--ink); }
-  .pickbar{
-    position:fixed; left:var(--menuW); right:0; bottom:0; z-index:33; display:flex; align-items:center; gap:8px;
-    padding:12px 24px; background:var(--paper); border-top:1px solid var(--line);
+  /* the heart on a work: PC = on the corner while hovering / phone = just under the picture, so it never covers it */
+  .work__heart{
+    position:absolute; z-index:3; width:36px; height:36px; padding:0; border:0; display:grid; place-items:center; cursor:pointer;
+    top:calc(var(--art) * var(--iy, 0)); right:calc(var(--art) * var(--ix, 0)); background:#fff; color:#111; opacity:0;
+    transition:opacity .2s ease, transform .3s cubic-bezier(.2,.7,.3,1); -webkit-tap-highlight-color:transparent; touch-action:manipulation;
   }
-  .pickbar p{ margin:0 auto 0 0; font:600 13px/1.4 var(--fl); letter-spacing:-.005em; }
-  .picking .arc, .picking .arcLabel, .picking .hint{ display:none; }
-  .picking .zoomer{ bottom:92px; }
-  .work__box{
-    display:none; position:absolute; z-index:3; width:34px; height:34px; place-items:center; pointer-events:none; background:#fff; color:#111;
-    top:calc(var(--art) * var(--iy, 0)); right:calc(var(--art) * var(--ix, 0));
+  .work__heart .heart{ width:20px; height:20px; }
+  .is-picked .work__heart{ opacity:1; }
+  @media (hover:hover){
+    .work:hover .work__heart{ opacity:1; transform:translateY(-4px); }
+    .work__heart:hover .heart{ stroke:var(--accent); }
   }
-  .work__box .heart{ width:20px; height:20px; }
-  .picking .work--ask .work__box, .work.is-picked .work__box{ display:grid; }
-  .picking .work:not(.work--ask){ opacity:.2; }
+  @media (hover:none){
+    .work .work__cap{ display:none; }
+    .work__heart{ opacity:1; top:calc(var(--art) * (1 - var(--iy, 0))); right:calc(var(--art) * var(--ix, 0) - 9px); width:44px; height:40px; background:none; color:var(--muted); }
+    .far .work:not(.is-picked) .work__heart{ opacity:0; pointer-events:none; }      /* zoomed out: too small to press */
+  }
+  @keyframes pop{ 0%{ transform:scale(1); } 35%{ transform:scale(1.45) rotate(-8deg); } 65%{ transform:scale(.9); } 100%{ transform:scale(1); } }
+  .pop .heart{ animation:pop .42s cubic-bezier(.3,1.4,.5,1); }
+  @media (prefers-reduced-motion:reduce){ .pop .heart, .askd.favd[open]{ animation:none; } }
+
+  /* the list behind the heart at the top: from the right (PC) / from the bottom (phone) */
+  .askd.favd{ margin:0 0 0 auto; width:min(400px,100vw); height:100dvh; max-height:none; border-width:0 0 0 1px; flex-direction:column; }
+  .askd.favd[open]{ display:flex; animation:fromR .32s cubic-bezier(.16,1,.3,1); }
+  @keyframes fromR{ from{ transform:translateX(100%); } }
+  @keyframes fromB{ from{ transform:translateY(100%); } }
+  .favd__top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .askd.favd h2{ margin:0; outline:0; }
+  .askd .favd__top .btn{ width:44px; margin:0; border-color:transparent; }
+  .favd__empty{ margin:0; font-size:14px; line-height:1.8; color:var(--muted); }
+  .favd__works{ flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(3,1fr); gap:8px 12px; align-content:start; overscroll-behavior:contain; }
+  .fav{ position:relative; font:500 12px/1 var(--fl); text-align:center; font-variant-numeric:tabular-nums; }
+  .fav__open{ display:grid; place-items:center; width:100%; height:128px; margin-bottom:0; padding:0; border:0; background:none; cursor:zoom-in; }
+  .fav__open img{ max-width:100%; max-height:128px; display:block; }
+  .fav__row{ display:flex; align-items:center; justify-content:center; white-space:nowrap; }
+  .fav__off{ flex:none; width:36px; height:40px; margin-right:-12px; padding:0; border:0; background:none; color:var(--ink); display:grid; place-items:center; cursor:pointer; }
+  .fav__off .heart{ width:18px; height:18px; fill:var(--accent); stroke:var(--accent); }
+  .fav button:focus-visible{ outline:2px solid var(--ring); outline-offset:-2px; }
+  .favd__acts{ padding-top:12px; }
+  .askd__sold{ margin:0 0 4px; font-size:13px; font-weight:600; line-height:1.7; }
 
   .askd{
     width:min(480px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--ink);
@@ -427,9 +453,8 @@
     .heartBtn{ top:4px; right:var(--mbw, 112px); background:none; }
     .menuBtn{ max-width:calc(100vw - 134px - 64px); }
     #menuLabel{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .pickbar{ left:0; padding:10px 12px max(10px, env(safe-area-inset-bottom)); }
-    .pickbar .btn{ padding:0 14px; }
-    .picking .zoomer{ bottom:84px; }
+    .askd.favd{ margin:auto 0 0; width:100vw; max-width:none; height:fit-content; max-height:82dvh; padding:16px 16px max(16px, env(safe-area-inset-bottom)); border-width:1px 0 0; }
+    .askd.favd[open]{ animation-name:fromB; }
   }
 </style>
 </head>
@@ -467,14 +492,17 @@
 <div class="status">
   <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
 </div>
-<button class="heartBtn" id="pickBtn" type="button" aria-pressed="false"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500C20.500 15.500 12 20.500 12 20.500z"/></svg><b id="pickN"></b></button>
+<button class="heartBtn" id="pickBtn" type="button" aria-haspopup="dialog"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500C20.500 15.500 12 20.500 12 20.500z"/></svg><b id="pickN"></b></button>
 
-<div class="pickbar" id="pickbar" role="group" hidden>
-  <p id="pbText" role="status"></p>
-  <button class="btn btn--ink" id="pbAsk" type="button"></button>
-  <a class="btn" id="pbRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_pick"></a>
-  <button class="btn btn--x" id="pbEnd" type="button">&#10005;</button>
-</div>
+<dialog class="askd favd" id="favd" aria-labelledby="favH">
+  <div class="favd__top"><h2 id="favH" tabindex="-1" autofocus></h2><button class="btn btn--x" id="favClose" type="button">&#10005;</button></div>
+  <p class="favd__empty" id="favEmpty"></p>
+  <div class="favd__works" id="favWorks"></div>
+  <div class="favd__acts" id="favActs">
+    <button class="btn btn--ink" id="favAsk" type="button"></button>
+    <a class="btn" id="favRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_list"></a>
+  </div>
+</dialog>
 
 <dialog class="askd" id="howd" aria-labelledby="howH">
   <h2 id="howH" tabindex="-1" autofocus></h2>
@@ -486,6 +514,7 @@
   <h2 id="askH"></h2>
   <div class="askd__works" id="askWorks"></div>
   <p class="askd__msg" id="askMsg"></p>
+  <p class="askd__sold" id="askSold"></p>
   <a class="btn btn--ink" id="askDm" href="https://ig.me/m/quadrattttt" target="_blank" rel="noopener" data-ev="ask_dm" data-ev-label="gallery"></a>
   <p class="askd__note" id="askNote" role="status"></p>
   <button class="btn" id="askClose" type="button"></button>
@@ -903,7 +932,7 @@
           (work.src ? '<img alt="' + escapeHtml(work.title) + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
       (work.isNew ? '<span class="work__new">New</span>' : '') +
-      (work.category === "postcards" ? '<span class="work__box" aria-hidden="true">' + HEART + '</span>' : '') +
+      (work.category === "postcards" ? '<button class="work__heart" type="button" tabindex="-1">' + HEART + '</button>' : '') +
       '<div class="work__cap"><div class="t">' + escapeHtml(work.title) + '</div>' +
         (meta ? '<div class="m">' + escapeHtml(meta) + '</div>' : '') + '</div>';
     plane.appendChild(el);
@@ -935,7 +964,9 @@
       paint(el.querySelector("canvas"), work, BACK);
     }
     const wbtn = el.querySelector(".work__btn");
-    wbtn.addEventListener("click", () => { if (panned) return; if (picking) { if (work.category === "postcards") togglePick(work); } else openLightbox(work); });
+    wbtn.addEventListener("click", () => { if (!panned) openLightbox(work); });
+    const hbtn = el.querySelector(".work__heart");
+    if (hbtn) hbtn.addEventListener("click", () => { if (!panned) { togglePick(work); pop(hbtn); } });
     wbtn.addEventListener("focus", () => ensureVisible(work));
   });
 
@@ -1006,6 +1037,7 @@
   let sharpT;
   function syncZoom() {
     zReset.textContent = Math.round(cam.s * 100);
+    document.documentElement.classList.toggle("far", cam.s < .7);
     zIn.disabled = cam.s >= Z_MAX - .001; zOut.disabled = cam.s <= zMin() + .001;
     clearTimeout(sharpT);                       // re-draw the layer at the new size once zooming stops (keeps it crisp)
     sharpT = setTimeout(() => { plane.style.willChange = "auto"; requestAnimationFrame(() => requestAnimationFrame(() => { plane.style.willChange = ""; })); }, 220);
@@ -1377,7 +1409,7 @@
     document.querySelector(".brand"), document.getElementById("filters"),
     document.querySelector(".status"), document.getElementById("hint"),
     document.getElementById("menuBtn"), document.getElementById("zoomer"),
-    document.getElementById("arc"), document.getElementById("pickbar"), document.getElementById("pickBtn")].filter(Boolean);
+    document.getElementById("arc"), document.getElementById("pickBtn")].filter(Boolean);
 
   /* per-work deep link: ?w=<key> opens that work's lightbox (key = file path without extension, "/" -> "-") */
   const workKey = w => String(w.file || w.id).replace(/\.[^.\/]+$/, "").replace(/\//g, "-");
@@ -1589,70 +1621,80 @@
     how:"使い方", steps:[
       ["作品をさがす", TOUCH ? "指でなぞると動き、2本の指で大きさが変わります。種類や年はメニューから、色は下の丸からえらべます。" : "ドラッグやスクロールで動きます。種類や年は左のメニューから、色は下の丸からえらべます。"],
       ["作品を大きく見る", "作品を" + TAP + "すると、大きくなります。"],
-      ["まとめてえらぶ", (TOUCH ? "上" : "右上") + "のハートを押してから、MiniPosterを" + TAP + "します。9点までえらべます。"],
-      ["作品について聞く", "えらんだ作品の番号が入った文をコピーして、InstagramのDMに貼り付けて送れます。"],
-      ["部屋に飾ってみる", "えらんだMiniPosterを、額に入れて部屋に飾って見られます。"],
+      ["ハートを押す", (TOUCH ? "MiniPosterの下のハート" : "MiniPosterにマウスをのせると出るハート") + "を押すと、気になる作品に入ります。" + (TOUCH ? "上" : "右上") + "のハートで一覧がひらきます。"],
+      ["作品について聞く", "作品の番号が入った文をコピーして、InstagramのDMに貼り付けて送れます。すでに売れている作品もあります。"],
+      ["部屋に飾ってみる", "気になる作品を、額に入れて部屋に飾って見られます。一度に9点までです。"],
     ],
-    pick:"気になる作品をえらぶ", tap:"気になる作品を" + TAP, short:"聞く", hang:"部屋に飾る", n:c => c + "点えらびました", end:"おわる", full:"えらべるのは9点までです",
+    list:"気になる作品", empty:"作品のハートを押すと、ここに集まります。", first9:"部屋に飾ってみる（はじめの9点） ↗", sold:"すでに売れている作品もあります。", full:"入れられるのは30点までです",
     add:"気になる作品に入れる", added:"気になる作品に入れました", one:"この作品について聞く", ask:"作品について聞く", room:"部屋に飾ってみる ↗",
     dm:"文をコピーしてInstagramのDMへ", close:"とじる", off:"はずす",
     msg:l => "はじめまして。QUADRATの作品" + l.map(n => "「" + n + "」").join("") + "が気になっています。",
-    note:"DMがひらいたら、貼り付けて送ってください。一点ものなので、手元にないこともあります。",
+    note:"DMがひらいたら、貼り付けて送ってください。",
     ok:"コピーしました。DMに貼り付けて送ってください。", ng:"コピーできませんでした。上の文を長押しでコピーしてください。",
   } : {
     how:"How to use", steps:[
       ["Look around", TOUCH ? "Drag to move and pinch to zoom. Choose a type or year from the menu, or a colour from the circles below." : "Drag or scroll to move. Choose a type or year from the menu on the left, or a colour from the circles below."],
       ["See a work up close", TAP + " a work to enlarge it."],
-      ["Select several", "Press the heart at the top, then " + TAP.toLowerCase() + " the MiniPosters you like, up to 9."],
-      ["Ask about them", "Copy a message with the work numbers, then paste it into an Instagram DM."],
-      ["Try it in a room", "See the MiniPosters you selected framed on a wall. The room page is in Japanese."],
+      ["Press the heart", (TOUCH ? "The heart under a MiniPoster" : "The heart that appears when you point at a MiniPoster") + " keeps it in your favourites. Open the list with the heart at the top."],
+      ["Ask about them", "Copy a message with the work numbers, then paste it into an Instagram DM. Some works have already been sold."],
+      ["Try it in a room", "See your favourites framed on a wall, up to 9 at a time. The room page is in Japanese."],
     ],
-    pick:"Select works", tap:TAP + " the works you like", short:"Ask", hang:"Try in a room", n:c => c + " selected", end:"Done", full:"You can select up to 9 works",
-    add:"Add to my selection", added:"In my selection", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
+    list:"My favourites", empty:"Press the heart on a work and it will be kept here.", first9:"Try the first 9 in a room ↗", sold:"Some works have already been sold.", full:"You can keep up to 30 works",
+    add:"Add to my favourites", added:"In my favourites", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
     dm:"Copy the message and open Instagram DM", close:"Close", off:"Remove",
     msg:l => "Hello! I am interested in these QUADRAT works: " + l.join(", ") + ".",
-    note:"When the DM opens, paste the message and send it. Each work is one of a kind, so some may no longer be available.",
+    note:"When the DM opens, paste the message and send it.",
     ok:"Copied. Paste it into the DM and send it.", ng:"Could not copy. Please press and hold the message above to copy it.",
   };
-  const PICK_MAX = 9;                                  // the room app has nine places on the wall
+  const PICK_MAX = 30, ROOM_MAX = 9;                    // the room app has nine places on the wall
   const workNo = w => { const m = /(\d{4})_(\d+)\.[a-z]+$/i.exec(w.file || ""); return m ? m[1] + "-" + m[2] : w.title; };
-  const roomUrl = l => "../kazaru/?w=" + l.map(w => workNo(w).replace("-", "_")).join(",");
-  var picks = [], picking = false;
-  try { picks = JSON.parse(sessionStorage.getItem("q-picks") || "[]").map(k => WORKS.find(w => workKey(w) === k)).filter(Boolean).slice(0, PICK_MAX); } catch (e) {}
+  const roomUrl = l => "../kazaru/?w=" + l.slice(0, ROOM_MAX).map(w => workNo(w).replace("-", "_")).join(",");
+  var picks = [];
+  try { picks = JSON.parse(localStorage.getItem("q-picks") || "[]").map(k => WORKS.find(w => workKey(w) === k)).filter(Boolean).slice(0, PICK_MAX); } catch (e) {}
   function togglePick(w, on) {
     const has = picks.includes(w);
     if (on === undefined) on = !has;
     if (on === has) return true;
-    if (on && picks.length >= PICK_MAX) { $id("pbText").textContent = T.full; return false; }
+    if (on && picks.length >= PICK_MAX) { openFav(T.full); return false; }
     picks = on ? picks.concat(w) : picks.filter(p => p !== w);
-    try { sessionStorage.setItem("q-picks", JSON.stringify(picks.map(workKey))); } catch (e) {}
+    try { localStorage.setItem("q-picks", JSON.stringify(picks.map(workKey))); } catch (e) {}
     syncPicks(); return true;
   }
   function setRoom(a, l) {
     a.hidden = !l.length; if (!l.length) return;
-    a.href = roomUrl(l); a.textContent = T.room;
+    a.href = roomUrl(l); a.textContent = l.length > ROOM_MAX ? T.first9 : T.room;
   }
   function syncPicks() {
     const n = picks.length;
     WORKS.forEach(w => { if (w.category !== "postcards") return;
-      const on = picks.includes(w); w.el.classList.toggle("is-picked", on);
-      const b = w.el.firstChild; if (picking) b.setAttribute("aria-pressed", String(on)); else b.removeAttribute("aria-pressed"); });
+      const on = picks.includes(w), h = w.el.querySelector(".work__heart"); w.el.classList.toggle("is-picked", on);
+      h.setAttribute("aria-pressed", String(on)); h.setAttribute("aria-label", workNo(w) + " " + T.list); });
     $id("pickN").textContent = n || ""; $id("pickBtn").classList.toggle("has", n > 0);
-    $id("pickBtn").setAttribute("aria-label", T.pick + (n ? "（" + T.n(n) + "）" : "")); $id("pickBtn").title = T.pick;
-    $id("pbText").textContent = n ? T.n(n) : T.tap;
-    $id("pbAsk").hidden = !n;
-    setRoom($id("pbRoom"), picks); $id("pbRoom").textContent = T.hang;
+    $id("pickBtn").setAttribute("aria-label", T.list + (n ? " " + n : "")); $id("pickBtn").title = T.list;
     if (lbWork) {
       const on = picks.includes(lbWork), b = $id("lbPick");
       b.innerHTML = HEART + escapeHtml(on ? T.added : picks.length >= PICK_MAX ? T.full : T.add); b.setAttribute("aria-pressed", String(on));
       setRoom($id("lbRoom"), [lbWork]);
     }
   }
-  function setPicking(on) {
-    picking = on; document.documentElement.classList.toggle("picking", on); $id("pickbar").hidden = !on; $id("pickBtn").setAttribute("aria-pressed", String(on));
-    if (on && activeCat !== "postcards") { activeCat = "postcards"; activeSeries = activeFamily = null; userTouched = true; applyFilter(true); }
-    syncPicks(); (on ? $id("pbEnd") : $id("pickBtn")).focus({ preventScroll:true });
+  function pop(b) { [b, $id("pickBtn")].forEach(e => { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }); }
+  /* the list of hearts */
+  const favd = $id("favd");
+  function drawFav(say) {
+    const box = $id("favWorks"), n = picks.length; box.textContent = "";
+    $id("favH").textContent = T.list + (n ? "  " + n : ""); $id("favActs").hidden = box.hidden = !n;
+    $id("favEmpty").textContent = say || T.empty; $id("favEmpty").hidden = !!n && !say;
+    picks.forEach(w => {
+      const d = document.createElement("div"), o = document.createElement("button"), im = document.createElement("img"), x = document.createElement("button");
+      d.className = "fav"; o.className = "fav__open"; x.className = "fav__off"; o.type = x.type = "button";
+      im.src = w.thumb; im.alt = ""; o.append(im); o.setAttribute("aria-label", w.title); x.innerHTML = HEART; x.setAttribute("aria-label", workNo(w) + " " + T.off);
+      o.addEventListener("click", () => { favd.close(); openLightbox(w, "list"); });
+      x.addEventListener("click", () => { togglePick(w, false); drawFav(); $id("favH").focus(); });
+      const row = document.createElement("div"); row.className = "fav__row"; row.append(workNo(w), x); d.append(o, row); box.append(d);
+    });
+    setRoom($id("favRoom"), picks);
   }
+  function openFav(say) { setMenu(false); drawFav(typeof say === "string" ? say : ""); if (!favd.open) favd.showModal(); window.qTrack && qTrack("fav_open", { work_count: picks.length }); }
   const askd = $id("askd");
   function drawAsk() {
     const box = $id("askWorks"); box.textContent = "";
@@ -1666,11 +1708,14 @@
   }
   function openAsk() { if (!picks.length) return; drawAsk(); askd.showModal(); window.qTrack && qTrack("ask_open", { work_count: picks.length }); }
   $id("askH").textContent = T.ask; $id("askDm").textContent = T.dm; $id("askClose").textContent = T.close;
-  $id("lbAskBtn").textContent = T.one; $id("pbAsk").textContent = T.short; $id("pbAsk").setAttribute("aria-label", T.ask); $id("pbEnd").setAttribute("aria-label", T.end);
-  $id("pickBtn").addEventListener("click", () => { setMenu(false); setPicking(!picking); });
-  $id("pbEnd").addEventListener("click", () => setPicking(false));
-  $id("pbAsk").addEventListener("click", openAsk);
-  $id("lbPick").addEventListener("click", () => togglePick(lbWork));
+  $id("lbAskBtn").textContent = T.one; 
+  $id("favAsk").textContent = T.ask; $id("favClose").setAttribute("aria-label", T.close); $id("askSold").textContent = T.sold;
+  $id("pickBtn").addEventListener("click", openFav);
+  $id("favClose").addEventListener("click", () => favd.close());
+  $id("favAsk").addEventListener("click", () => { favd.close(); openAsk(); });
+  favd.addEventListener("click", e => { if (e.target === favd) favd.close(); });
+  favd.addEventListener("keydown", e => e.stopPropagation());
+  $id("lbPick").addEventListener("click", () => { togglePick(lbWork); pop($id("lbPick")); });
   $id("lbAskBtn").addEventListener("click", () => { togglePick(lbWork, true); openAsk(); });
   const howd = $id("howd");
   $id("howBtn").textContent = $id("howH").textContent = T.how; $id("howClose").textContent = T.close;
@@ -1687,7 +1732,6 @@
     if (!navigator.clipboard) return say(T.ng);
     navigator.clipboard.writeText($id("askMsg").textContent).then(() => say(T.ok), () => say(T.ng));
   });
-  addEventListener("keydown", e => { if (e.key === "Escape" && picking && !lb.classList.contains("open")) setPicking(false); });
   new ResizeObserver(() => document.documentElement.style.setProperty("--mbw", menuBtn.offsetWidth + "px")).observe(menuBtn);   // SP: the heart sits just left of the menu button
   syncPicks();
 
