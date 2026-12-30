@@ -305,11 +305,7 @@
   .lb__ask{ margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
   .lb__ask[hidden]{ display:none; }
   .lb__ask-h{ margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:-.005em; color:var(--ink); }
-  .lb__ask-t{ margin:0; font-size:13px; line-height:1.9; letter-spacing:.02em; color:var(--ink); }
   .lb__ask-en{ color:var(--muted); }
-  .lb__ask-t--en{ margin-top:10px; font-size:12px; line-height:1.7; letter-spacing:-.005em; color:var(--muted); }
-  .lb__ask-a{ display:inline-block; margin-top:14px; padding:7px 16px; border:1px solid var(--ink); font-size:12px; font-weight:600; letter-spacing:-.005em; color:var(--ink); text-decoration:none; transition:background .2s, color .2s; }
-  .lb__ask-a:hover, .lb__ask-a:focus-visible{ background:var(--ink); color:var(--paper); }
 
   @media (max-width:760px){
     .arc{ --R:min(196px, calc((50vw - 24px) * 1.15)); bottom:-64px; }   /* both ends stay on the screen */
@@ -360,6 +356,70 @@
   .work--cutout .work__frame img{ filter:none; }
   .lb__art{ box-shadow:none; }
   .lb__art--cutout img{ filter:none; }
+
+  /* ---------- pick works: ask about them together / hang them in the room app ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px;
+    border:1px solid var(--ink); background:var(--paper); color:var(--ink); cursor:pointer; text-decoration:none; white-space:nowrap;
+    font:600 13px/1.2 var(--fl); letter-spacing:-.005em; touch-action:manipulation; transition:background .2s, color .2s, border-color .2s;
+  }
+  .btn[hidden]{ display:none; }
+  .btn--ink{ background:var(--ink); color:var(--paper); }
+  @media (hover:hover){ .btn:hover{ background:var(--accent); border-color:var(--accent); color:#111; } }
+  .btn:active, .btn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#111; }
+  .btn:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+  .btn[aria-disabled="true"]{ opacity:.35; pointer-events:none; }
+  .lb__acts{ display:grid; gap:8px; margin-top:12px; }
+
+  .navroom{ margin-top:12px; padding-top:18px; border-top:1px solid var(--line); text-decoration:none; }
+
+  .status .btn{ min-height:36px; padding:0 14px; font-size:12px; }
+  .pickbar{
+    position:fixed; left:var(--menuW); right:0; bottom:0; z-index:33; display:flex; align-items:center; gap:8px;
+    padding:12px 24px; background:var(--paper); border-top:1px solid var(--line);
+  }
+  .pickbar p{ margin:0 auto 0 0; font:600 13px/1.4 var(--fl); letter-spacing:-.005em; }
+  .picking .arc, .picking .arcLabel, .picking .hint, .picking .status .btn{ display:none; }
+  .picking .zoomer{ bottom:92px; }
+  .work__box{
+    display:none; position:absolute; top:6px; right:6px; z-index:3; width:24px; height:24px; pointer-events:none;
+    border:1px solid #111; background:#fff; color:#111; font:700 14px/22px var(--fl); text-align:center;
+  }
+  .picking .work--ask .work__box, .work.is-picked .work__box{ display:block; }
+  .work.is-picked .work__box{ background:var(--accent); }
+  .work.is-picked .work__box::before{ content:"✓"; }
+  .work.is-picked .work__frame{ outline:3px solid var(--accent); outline-offset:3px; }
+  .picking .work:not(.work--ask){ opacity:.2; }
+
+  .askd{
+    width:min(480px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--ink);
+    background:var(--paper); color:var(--ink); font-family:var(--ff); overscroll-behavior:contain;
+  }
+  .askd::backdrop{ background:rgba(0,0,0,.45); }
+  .askd h2{ margin:0 0 16px; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+  .askd__works{ display:flex; flex-wrap:wrap; gap:12px; }
+  .askd__w{ position:relative; width:72px; font:500 12px/1 var(--fl); text-align:center; font-variant-numeric:tabular-nums; }
+  .askd__w img{ display:block; width:72px; height:102px; margin-bottom:6px; object-fit:contain; }
+  .askd__w button{ position:absolute; top:-8px; right:-8px; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; }
+  .askd__w button::before{ content:"✕"; position:absolute; top:4px; right:4px; width:24px; height:24px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); font:500 11px/22px var(--fl); }
+  .askd__w button:focus-visible{ outline:2px solid var(--ring); outline-offset:-2px; }
+  .askd__msg{ margin:16px 0; padding:12px; border:1px solid var(--line); font-size:14px; line-height:1.8; user-select:text; -webkit-user-select:text; }
+  .askd__msg span{ white-space:nowrap; }
+  .askd__note{ margin:12px 0 16px; font-size:12px; line-height:1.7; color:var(--muted); }
+  .askd .btn{ width:100%; margin-top:8px; white-space:normal; }
+
+  @media (max-width:760px){
+    .status{ display:block; right:auto; left:12px; top:auto; bottom:164px; padding:0; }
+    .menu-open .status{ display:none; }
+    .status .count{ display:none; }
+    .status .btn{ min-height:44px; }
+    .pickbar{ left:0; flex-wrap:wrap; padding:8px 12px max(12px, env(safe-area-inset-bottom)); }
+    .pickbar .btn{ padding:0 12px; }
+    .pickbar #pbAsk, .pickbar #pbRoom{ flex:1 1 0; }
+    .pickbar #pbEnd{ order:-1; } .pickbar p{ order:-2; }
+    .pickbar p{ flex:1 1 60%; }
+    .picking .zoomer{ bottom:184px; }
+  }
 </style>
 </head>
 <body>
@@ -383,6 +443,7 @@
 <button class="menuScrim" id="menuScrim" type="button" tabindex="-1" aria-label="Close menu"></button>
 <nav class="filters" id="filters" aria-label="Filters">
   <div class="filterrow" id="cats" role="group" aria-label="Filter by category"></div>
+  <a class="chip navroom" href="../kazaru/" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_menu">Room<small aria-hidden="true">&#8599;</small></a>
 </nav>
 
 <div class="zoomer" id="zoomer" role="group" aria-label="Zoom">
@@ -393,7 +454,24 @@
 
 <div class="status">
   <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
+  <button class="btn" id="pickBtn" type="button"></button>
 </div>
+
+<div class="pickbar" id="pickbar" role="group" hidden>
+  <p id="pbText" role="status"></p>
+  <button class="btn btn--ink" id="pbAsk" type="button"></button>
+  <a class="btn" id="pbRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_pick"></a>
+  <button class="btn" id="pbEnd" type="button"></button>
+</div>
+
+<dialog class="askd" id="askd" aria-labelledby="askH">
+  <h2 id="askH"></h2>
+  <div class="askd__works" id="askWorks"></div>
+  <p class="askd__msg" id="askMsg"></p>
+  <a class="btn btn--ink" id="askDm" href="https://ig.me/m/quadrattttt" target="_blank" rel="noopener" data-ev="ask_dm" data-ev-label="gallery"></a>
+  <p class="askd__note" id="askNote" role="status"></p>
+  <button class="btn" id="askClose" type="button"></button>
+</dialog>
 
 <p class="hint" id="hint">Drag to explore &middot; Scroll to pan</p>
 
@@ -423,9 +501,11 @@
         <p class="lb__note" id="lbNote"></p>
         <div class="lb__ask" id="lbAsk" hidden>
           <p class="lb__ask-h">ご興味をいただいた方へ <span class="lb__ask-en">/ Interested in this work?</span></p>
-          <p class="lb__ask-t">気になった作品は、この画面のスクリーンショットを撮って、InstagramのDMでお送りください。詳細をお伝えします。</p>
-          <p class="lb__ask-t lb__ask-t--en" lang="en">Take a screenshot of this page and send it to us by Instagram DM. We will share the details.</p>
-          <a class="lb__ask-a" href="https://ig.me/m/quadrattttt" target="_blank" rel="noopener">Instagramで送る / DM on Instagram <span aria-hidden="true">&rarr;</span></a>
+          <div class="lb__acts">
+            <button class="btn btn--ink" id="lbAskBtn" type="button"></button>
+            <button class="btn" id="lbPick" type="button" aria-pressed="false"></button>
+            <a class="btn" id="lbRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_work"></a>
+          </div>
         </div>
       </div>
     </div>
@@ -794,7 +874,7 @@
 
   WORKS.forEach(work => {
     const el = document.createElement("div");
-    el.className = "work is-hidden" + (work.cutout ? " work--cutout" : "") + (work.isNew ? " is-new" : "");
+    el.className = "work is-hidden" + (work.cutout ? " work--cutout" : "") + (work.isNew ? " is-new" : "") + (work.category === "postcards" ? " work--ask" : "");
     el.style.setProperty("--art", (innerWidth < 760 ? 128 : 168) + "px");
     const meta = [work.artist, work.year || (work.series && "MOCHIMONO " + work.series)].filter(Boolean).join("  ·  ");
     const aria = [work.isNew && "New.", work.title, work.artist && ("by " + work.artist), work.year].filter(Boolean).join(", ");
@@ -804,6 +884,7 @@
           (work.src ? '<img alt="' + escapeHtml(work.title) + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
       (work.isNew ? '<span class="work__new">New</span>' : '') +
+      (work.category === "postcards" ? '<span class="work__box" aria-hidden="true"></span>' : '') +
       '<div class="work__cap"><div class="t">' + escapeHtml(work.title) + '</div>' +
         (meta ? '<div class="m">' + escapeHtml(meta) + '</div>' : '') + '</div>';
     plane.appendChild(el);
@@ -833,7 +914,7 @@
       paint(el.querySelector("canvas"), work, BACK);
     }
     const wbtn = el.querySelector(".work__btn");
-    wbtn.addEventListener("click", () => { if (!panned) openLightbox(work); });
+    wbtn.addEventListener("click", () => { if (panned) return; if (picking) { if (work.category === "postcards") togglePick(work); } else openLightbox(work); });
     wbtn.addEventListener("focus", () => ensureVisible(work));
   });
 
@@ -1275,7 +1356,7 @@
     document.querySelector(".brand"), document.getElementById("filters"),
     document.querySelector(".status"), document.getElementById("hint"),
     document.getElementById("menuBtn"), document.getElementById("zoomer"),
-    document.getElementById("arc")].filter(Boolean);
+    document.getElementById("arc"), document.getElementById("pickbar")].filter(Boolean);
 
   /* per-work deep link: ?w=<key> opens that work's lightbox (key = file path without extension, "/" -> "-") */
   const workKey = w => String(w.file || w.id).replace(/\.[^.\/]+$/, "").replace(/\//g, "-");
@@ -1306,7 +1387,7 @@
     document.getElementById("lbCollection").textContent = CAT_LABEL[work.category] || "—";
     document.getElementById("lbSize").textContent = work.size || SIZE_LABEL[work.category] || "—";
     document.getElementById("lbTag").textContent = work.category === "postcards" ? MINIPOSTER_TAG : "";
-    document.getElementById("lbAsk").hidden = work.category !== "postcards";
+    document.getElementById("lbAsk").hidden = work.category !== "postcards"; syncPicks();
     lbImg.parentElement.classList.toggle("lb__art--cutout", !!work.cutout);
     if (work.src) {
       lbCanvas.hidden = true; lbImg.hidden = false;
@@ -1478,6 +1559,94 @@
       if (n !== rzNarrow) { rzNarrow = n; applyFilter(false); }
     }, 220);
   });
+
+  /* ---------------- pick works: ask about them together / hang them in the room app ---------------- */
+  const $id = id => document.getElementById(id);
+  const JA = /^ja/i.test(navigator.language || "ja");
+  const T = JA ? {
+    pick:"気になる作品をえらぶ", tap:"気になる作品をタップ", n:c => c + "点えらびました", end:"おわる", full:"えらべるのは9点までです",
+    add:"＋ 気になる作品に入れる", added:"✓ 気になる作品に入れました", one:"この作品について聞く", ask:"作品について聞く", room:"部屋に飾ってみる ↗",
+    roomPart:c => "部屋に飾ってみる（2025・2026年の" + c + "点） ↗", dm:"文をコピーしてInstagramのDMへ", close:"とじる", off:"はずす",
+    msg:l => "はじめまして。QUADRATの作品" + l.map(n => "「" + n + "」").join("") + "が気になっています。",
+    note:"DMがひらいたら、貼り付けて送ってください。一点ものなので、手元にないこともあります。",
+    ok:"コピーしました。DMに貼り付けて送ってください。", ng:"コピーできませんでした。上の文を長押しでコピーしてください。",
+  } : {
+    pick:"Select works", tap:"Tap the works you like", n:c => c + " selected", end:"Done", full:"You can select up to 9 works",
+    add:"+ Add to my selection", added:"✓ In my selection", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
+    roomPart:c => "Try in a room (" + c + " from 2025–26) ↗", dm:"Copy the message and open Instagram DM", close:"Close", off:"Remove",
+    msg:l => "Hello! I am interested in these QUADRAT works: " + l.join(", ") + ".",
+    note:"When the DM opens, paste the message and send it. Each work is one of a kind, so some may no longer be available.",
+    ok:"Copied. Paste it into the DM and send it.", ng:"Could not copy. Please press and hold the message above to copy it.",
+  };
+  const PICK_MAX = 9;                                  // the room app has nine places on the wall
+  const workNo = w => { const m = /(\d{4})_(\d+)\.[a-z]+$/i.exec(w.file || ""); return m ? m[1] + "-" + m[2] : w.title; };
+  const roomUrl = l => "../kazaru/?w=" + l.map(w => workNo(w).replace("-", "_")).join(",");
+  const forRoom = w => w.year >= 2025;                 // the room app shows works from 2025 on
+  var picks = [], picking = false;
+  try { picks = JSON.parse(sessionStorage.getItem("q-picks") || "[]").map(k => WORKS.find(w => workKey(w) === k)).filter(Boolean).slice(0, PICK_MAX); } catch (e) {}
+  function togglePick(w, on) {
+    const has = picks.includes(w);
+    if (on === undefined) on = !has;
+    if (on === has) return true;
+    if (on && picks.length >= PICK_MAX) { $id("pbText").textContent = T.full; return false; }
+    picks = on ? picks.concat(w) : picks.filter(p => p !== w);
+    try { sessionStorage.setItem("q-picks", JSON.stringify(picks.map(workKey))); } catch (e) {}
+    syncPicks(); return true;
+  }
+  function setRoom(a, l) {
+    const r = l.filter(forRoom);
+    a.hidden = !r.length; if (!r.length) return;
+    a.href = roomUrl(r); a.textContent = r.length === l.length ? T.room : T.roomPart(r.length);
+  }
+  function syncPicks() {
+    const n = picks.length;
+    WORKS.forEach(w => { if (w.category !== "postcards") return;
+      const on = picks.includes(w); w.el.classList.toggle("is-picked", on);
+      const b = w.el.firstChild; if (picking) b.setAttribute("aria-pressed", String(on)); else b.removeAttribute("aria-pressed"); });
+    $id("pickBtn").textContent = n ? T.n(n) : T.pick;
+    $id("pbText").textContent = n ? T.n(n) : T.tap;
+    $id("pbAsk").setAttribute("aria-disabled", String(!n)); $id("pbAsk").disabled = !n;
+    setRoom($id("pbRoom"), picks);
+    if (lbWork) {
+      const on = picks.includes(lbWork), b = $id("lbPick");
+      b.textContent = on ? T.added : picks.length >= PICK_MAX ? T.full : T.add; b.setAttribute("aria-pressed", String(on));
+      setRoom($id("lbRoom"), [lbWork]);
+    }
+  }
+  function setPicking(on) {
+    picking = on; document.documentElement.classList.toggle("picking", on); $id("pickbar").hidden = !on;
+    if (on && activeCat !== "postcards") { activeCat = "postcards"; activeSeries = activeFamily = null; userTouched = true; applyFilter(true); }
+    syncPicks(); (on ? $id("pbEnd") : $id("pickBtn")).focus({ preventScroll:true });
+  }
+  const askd = $id("askd");
+  function drawAsk() {
+    const box = $id("askWorks"); box.textContent = "";
+    picks.forEach(w => {
+      const d = document.createElement("div"), im = document.createElement("img"), x = document.createElement("button");
+      d.className = "askd__w"; im.src = w.thumb; im.alt = ""; x.type = "button"; x.setAttribute("aria-label", workNo(w) + " " + T.off);
+      x.addEventListener("click", () => { togglePick(w, false); if (picks.length) { drawAsk(); $id("askClose").focus(); } else askd.close(); });
+      d.append(im, workNo(w), x); box.append(d);
+    });
+    $id("askMsg").innerHTML = escapeHtml(T.msg(picks.map(workNo))).replace(/\d{4}-\d+/g, "<span>$&</span>"); $id("askNote").textContent = T.note;
+  }
+  function openAsk() { if (!picks.length) return; drawAsk(); askd.showModal(); window.qTrack && qTrack("ask_open", { work_count: picks.length }); }
+  $id("askH").textContent = T.ask; $id("askDm").textContent = T.dm; $id("askClose").textContent = T.close;
+  $id("lbAskBtn").textContent = T.one; $id("pbAsk").textContent = T.ask; $id("pbEnd").textContent = T.end;
+  $id("pickBtn").addEventListener("click", () => setPicking(true));
+  $id("pbEnd").addEventListener("click", () => setPicking(false));
+  $id("pbAsk").addEventListener("click", openAsk);
+  $id("lbPick").addEventListener("click", () => togglePick(lbWork));
+  $id("lbAskBtn").addEventListener("click", () => { togglePick(lbWork, true); openAsk(); });
+  $id("askClose").addEventListener("click", () => askd.close());
+  askd.addEventListener("click", e => { if (e.target === askd) askd.close(); });
+  askd.addEventListener("keydown", e => e.stopPropagation());      // keys in the dialog must not move the gallery behind it
+  $id("askDm").addEventListener("click", () => {
+    const say = t => { $id("askNote").textContent = t; };
+    if (!navigator.clipboard) return say(T.ng);
+    navigator.clipboard.writeText($id("askMsg").textContent).then(() => say(T.ok), () => say(T.ng));
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && picking && !lb.classList.contains("open")) setPicking(false); });
+  syncPicks();
 
   /* deep link: ?cat=kao opens the gallery already filtered (used by the QUADRAT hub's Illustration modal) */
   try {
