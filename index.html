@@ -364,6 +364,7 @@
     font:600 13px/1.2 var(--fl); letter-spacing:-.005em; touch-action:manipulation; transition:background .2s, color .2s, border-color .2s;
   }
   .btn[hidden]{ display:none; }
+  .btn--x{ width:44px; padding:0 !important; flex:none; }
   .btn--ink{ background:var(--ink); color:var(--paper); }
   @media (hover:hover){ .btn:hover{ background:var(--accent); border-color:var(--accent); color:#111; } }
   .btn:active, .btn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#111; }
@@ -373,23 +374,31 @@
 
   .navroom{ margin-top:12px; padding-top:18px; border-top:1px solid var(--line); text-decoration:none; }
 
-  .status .btn + .btn{ margin-left:-6px; }
-  .status .btn{ min-height:36px; padding:0 14px; font-size:12px; }
+  .heart{ display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+  .heartBtn{
+    position:fixed; right:24px; top:15px; z-index:32; display:flex; align-items:center; justify-content:center; gap:4px; min-width:44px; height:44px; padding:0 8px;
+    border:0; background:var(--paper); color:var(--ink); cursor:pointer; font:600 13px/1 var(--fl); font-variant-numeric:tabular-nums; touch-action:manipulation;
+  }
+  .heartBtn b:empty{ display:none; }
+  .heartBtn.has .heart, .heartBtn[aria-pressed="true"] .heart, .is-picked .heart, .btn[aria-pressed="true"] .heart{ fill:var(--accent); stroke:var(--accent); }
+  @media (hover:hover){ .heartBtn:hover .heart{ stroke:var(--accent); } }
+  .heartBtn:focus-visible{ outline:2px solid var(--ring); outline-offset:-4px; }
+  .status{ right:92px; }
+  .btn .heart{ width:20px; height:20px; }
+  #lbPick[aria-pressed="true"]{ background:var(--paper); border-color:var(--ink); color:var(--ink); }
   .pickbar{
     position:fixed; left:var(--menuW); right:0; bottom:0; z-index:33; display:flex; align-items:center; gap:8px;
     padding:12px 24px; background:var(--paper); border-top:1px solid var(--line);
   }
   .pickbar p{ margin:0 auto 0 0; font:600 13px/1.4 var(--fl); letter-spacing:-.005em; }
-  .picking .arc, .picking .arcLabel, .picking .hint, .picking .status .btn{ display:none; }
+  .picking .arc, .picking .arcLabel, .picking .hint{ display:none; }
   .picking .zoomer{ bottom:92px; }
   .work__box{
-    display:none; position:absolute; top:6px; right:6px; z-index:3; width:24px; height:24px; pointer-events:none;
-    border:1px solid #111; background:#fff; color:#111; font:700 14px/22px var(--fl); text-align:center;
+    display:none; position:absolute; z-index:3; width:34px; height:34px; place-items:center; pointer-events:none; background:#fff; color:#111;
+    top:calc(var(--art) * var(--iy, 0)); right:calc(var(--art) * var(--ix, 0));
   }
-  .picking .work--ask .work__box, .work.is-picked .work__box{ display:block; }
-  .work.is-picked .work__box{ background:var(--accent); }
-  .work.is-picked .work__box::before{ content:"✓"; }
-  .work.is-picked .work__frame{ outline:3px solid var(--accent); outline-offset:3px; }
+  .work__box .heart{ width:20px; height:20px; }
+  .picking .work--ask .work__box, .work.is-picked .work__box{ display:grid; }
   .picking .work:not(.work--ask){ opacity:.2; }
 
   .askd{
@@ -415,17 +424,12 @@
   .askd .btn{ width:100%; margin-top:8px; white-space:normal; }
 
   @media (max-width:760px){
-    .status{ display:flex; gap:8px; right:auto; left:12px; top:auto; bottom:164px; padding:0; }
-    .menu-open .status{ display:none; }
-    .status .count{ display:none; }
-    .status .btn{ min-height:44px; }
-    .status .btn + .btn{ margin-left:0; }
-    .pickbar{ left:0; flex-wrap:wrap; padding:8px 12px max(12px, env(safe-area-inset-bottom)); }
-    .pickbar .btn{ padding:0 12px; }
-    .pickbar #pbAsk, .pickbar #pbRoom{ flex:1 1 0; }
-    .pickbar #pbEnd{ order:-1; } .pickbar p{ order:-2; }
-    .pickbar p{ flex:1 1 60%; }
-    .picking .zoomer{ bottom:184px; }
+    .heartBtn{ top:4px; right:var(--mbw, 112px); background:none; }
+    .menuBtn{ max-width:calc(100vw - 134px - 64px); }
+    #menuLabel{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pickbar{ left:0; padding:10px 12px max(10px, env(safe-area-inset-bottom)); }
+    .pickbar .btn{ padding:0 14px; }
+    .picking .zoomer{ bottom:84px; }
   }
 </style>
 </head>
@@ -451,6 +455,7 @@
 <nav class="filters" id="filters" aria-label="Filters">
   <div class="filterrow" id="cats" role="group" aria-label="Filter by category"></div>
   <a class="chip navroom" href="../kazaru/" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_menu">Room<small aria-hidden="true">&#8599;</small></a>
+  <button class="chip" id="howBtn" type="button"></button>
 </nav>
 
 <div class="zoomer" id="zoomer" role="group" aria-label="Zoom">
@@ -461,15 +466,14 @@
 
 <div class="status">
   <div class="count" id="count" aria-live="polite" aria-atomic="true"></div>
-  <button class="btn" id="pickBtn" type="button"></button>
-  <button class="btn" id="howBtn" type="button"></button>
 </div>
+<button class="heartBtn" id="pickBtn" type="button" aria-pressed="false"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500C20.500 15.500 12 20.500 12 20.500z"/></svg><b id="pickN"></b></button>
 
 <div class="pickbar" id="pickbar" role="group" hidden>
   <p id="pbText" role="status"></p>
   <button class="btn btn--ink" id="pbAsk" type="button"></button>
   <a class="btn" id="pbRoom" target="_blank" rel="noopener" data-ev="to_room" data-ev-label="gallery_pick"></a>
-  <button class="btn" id="pbEnd" type="button"></button>
+  <button class="btn btn--x" id="pbEnd" type="button">&#10005;</button>
 </div>
 
 <dialog class="askd" id="howd" aria-labelledby="howH">
@@ -886,6 +890,7 @@
     refreshT = setTimeout(() => { userTouched ? buildArc() : applyFilter(false); }, 200);
   }
 
+  const HEART = document.querySelector("#pickBtn svg").outerHTML;
   WORKS.forEach(work => {
     const el = document.createElement("div");
     el.className = "work is-hidden" + (work.cutout ? " work--cutout" : "") + (work.isNew ? " is-new" : "") + (work.category === "postcards" ? " work--ask" : "");
@@ -898,7 +903,7 @@
           (work.src ? '<img alt="' + escapeHtml(work.title) + '" loading="lazy" decoding="async">' : '<canvas></canvas>') +
         '</span></button>' +
       (work.isNew ? '<span class="work__new">New</span>' : '') +
-      (work.category === "postcards" ? '<span class="work__box" aria-hidden="true"></span>' : '') +
+      (work.category === "postcards" ? '<span class="work__box" aria-hidden="true">' + HEART + '</span>' : '') +
       '<div class="work__cap"><div class="t">' + escapeHtml(work.title) + '</div>' +
         (meta ? '<div class="m">' + escapeHtml(meta) + '</div>' : '') + '</div>';
     plane.appendChild(el);
@@ -909,6 +914,8 @@
       let tries = 0;
       im.addEventListener("load", () => {
         el.querySelector(".work__frame").style.background = "";
+        const q = im.naturalWidth / im.naturalHeight;            // where the picture's own corner is inside the square tile
+        el.style.setProperty("--ix", q < 1 ? (1 - q) / 2 : 0); el.style.setProperty("--iy", q > 1 ? (1 - 1 / q) / 2 : 0);
         if (!work.family) { work.family = familyFromImage(im); scheduleRefresh(); }
       });
       im.addEventListener("error", () => {
@@ -1370,7 +1377,7 @@
     document.querySelector(".brand"), document.getElementById("filters"),
     document.querySelector(".status"), document.getElementById("hint"),
     document.getElementById("menuBtn"), document.getElementById("zoomer"),
-    document.getElementById("arc"), document.getElementById("pickbar")].filter(Boolean);
+    document.getElementById("arc"), document.getElementById("pickbar"), document.getElementById("pickBtn")].filter(Boolean);
 
   /* per-work deep link: ?w=<key> opens that work's lightbox (key = file path without extension, "/" -> "-") */
   const workKey = w => String(w.file || w.id).replace(/\.[^.\/]+$/, "").replace(/\//g, "-");
@@ -1582,13 +1589,13 @@
     how:"使い方", steps:[
       ["作品をさがす", TOUCH ? "指でなぞると動き、2本の指で大きさが変わります。種類や年はメニューから、色は下の丸からえらべます。" : "ドラッグやスクロールで動きます。種類や年は左のメニューから、色は下の丸からえらべます。"],
       ["作品を大きく見る", "作品を" + TAP + "すると、大きくなります。"],
-      ["まとめてえらぶ", "「気になる作品をえらぶ」を押してから、MiniPosterを" + TAP + "します。9点までえらべます。"],
+      ["まとめてえらぶ", (TOUCH ? "上" : "右上") + "のハートを押してから、MiniPosterを" + TAP + "します。9点までえらべます。"],
       ["作品について聞く", "えらんだ作品の番号が入った文をコピーして、InstagramのDMに貼り付けて送れます。"],
-      ["部屋に飾ってみる", "2025・2026年の作品を、額に入れて部屋に飾って見られます。"],
+      ["部屋に飾ってみる", "えらんだMiniPosterを、額に入れて部屋に飾って見られます。"],
     ],
-    pick:"気になる作品をえらぶ", tap:"気になる作品をタップ", n:c => c + "点えらびました", end:"おわる", full:"えらべるのは9点までです",
-    add:"＋ 気になる作品に入れる", added:"✓ 気になる作品に入れました", one:"この作品について聞く", ask:"作品について聞く", room:"部屋に飾ってみる ↗",
-    roomPart:c => "部屋に飾ってみる（2025・2026年の" + c + "点） ↗", dm:"文をコピーしてInstagramのDMへ", close:"とじる", off:"はずす",
+    pick:"気になる作品をえらぶ", tap:"気になる作品を" + TAP, short:"聞く", hang:"部屋に飾る", n:c => c + "点えらびました", end:"おわる", full:"えらべるのは9点までです",
+    add:"気になる作品に入れる", added:"気になる作品に入れました", one:"この作品について聞く", ask:"作品について聞く", room:"部屋に飾ってみる ↗",
+    dm:"文をコピーしてInstagramのDMへ", close:"とじる", off:"はずす",
     msg:l => "はじめまして。QUADRATの作品" + l.map(n => "「" + n + "」").join("") + "が気になっています。",
     note:"DMがひらいたら、貼り付けて送ってください。一点ものなので、手元にないこともあります。",
     ok:"コピーしました。DMに貼り付けて送ってください。", ng:"コピーできませんでした。上の文を長押しでコピーしてください。",
@@ -1596,13 +1603,13 @@
     how:"How to use", steps:[
       ["Look around", TOUCH ? "Drag to move and pinch to zoom. Choose a type or year from the menu, or a colour from the circles below." : "Drag or scroll to move. Choose a type or year from the menu on the left, or a colour from the circles below."],
       ["See a work up close", TAP + " a work to enlarge it."],
-      ["Select several", "Press “Select works”, then " + TAP.toLowerCase() + " the MiniPosters you like, up to 9."],
+      ["Select several", "Press the heart at the top, then " + TAP.toLowerCase() + " the MiniPosters you like, up to 9."],
       ["Ask about them", "Copy a message with the work numbers, then paste it into an Instagram DM."],
-      ["Try it in a room", "See works from 2025 and 2026 framed on a wall. The room page is in Japanese."],
+      ["Try it in a room", "See the MiniPosters you selected framed on a wall. The room page is in Japanese."],
     ],
-    pick:"Select works", tap:"Tap the works you like", n:c => c + " selected", end:"Done", full:"You can select up to 9 works",
-    add:"+ Add to my selection", added:"✓ In my selection", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
-    roomPart:c => "Try in a room (" + c + " from 2025–26) ↗", dm:"Copy the message and open Instagram DM", close:"Close", off:"Remove",
+    pick:"Select works", tap:TAP + " the works you like", short:"Ask", hang:"Try in a room", n:c => c + " selected", end:"Done", full:"You can select up to 9 works",
+    add:"Add to my selection", added:"In my selection", one:"Ask about this work", ask:"Ask about these works", room:"Try it in a room ↗",
+    dm:"Copy the message and open Instagram DM", close:"Close", off:"Remove",
     msg:l => "Hello! I am interested in these QUADRAT works: " + l.join(", ") + ".",
     note:"When the DM opens, paste the message and send it. Each work is one of a kind, so some may no longer be available.",
     ok:"Copied. Paste it into the DM and send it.", ng:"Could not copy. Please press and hold the message above to copy it.",
@@ -1610,7 +1617,6 @@
   const PICK_MAX = 9;                                  // the room app has nine places on the wall
   const workNo = w => { const m = /(\d{4})_(\d+)\.[a-z]+$/i.exec(w.file || ""); return m ? m[1] + "-" + m[2] : w.title; };
   const roomUrl = l => "../kazaru/?w=" + l.map(w => workNo(w).replace("-", "_")).join(",");
-  const forRoom = w => w.year >= 2025;                 // the room app shows works from 2025 on
   var picks = [], picking = false;
   try { picks = JSON.parse(sessionStorage.getItem("q-picks") || "[]").map(k => WORKS.find(w => workKey(w) === k)).filter(Boolean).slice(0, PICK_MAX); } catch (e) {}
   function togglePick(w, on) {
@@ -1623,27 +1629,27 @@
     syncPicks(); return true;
   }
   function setRoom(a, l) {
-    const r = l.filter(forRoom);
-    a.hidden = !r.length; if (!r.length) return;
-    a.href = roomUrl(r); a.textContent = r.length === l.length ? T.room : T.roomPart(r.length);
+    a.hidden = !l.length; if (!l.length) return;
+    a.href = roomUrl(l); a.textContent = T.room;
   }
   function syncPicks() {
     const n = picks.length;
     WORKS.forEach(w => { if (w.category !== "postcards") return;
       const on = picks.includes(w); w.el.classList.toggle("is-picked", on);
       const b = w.el.firstChild; if (picking) b.setAttribute("aria-pressed", String(on)); else b.removeAttribute("aria-pressed"); });
-    $id("pickBtn").textContent = n ? T.n(n) : T.pick;
+    $id("pickN").textContent = n || ""; $id("pickBtn").classList.toggle("has", n > 0);
+    $id("pickBtn").setAttribute("aria-label", T.pick + (n ? "（" + T.n(n) + "）" : "")); $id("pickBtn").title = T.pick;
     $id("pbText").textContent = n ? T.n(n) : T.tap;
-    $id("pbAsk").setAttribute("aria-disabled", String(!n)); $id("pbAsk").disabled = !n;
-    setRoom($id("pbRoom"), picks);
+    $id("pbAsk").hidden = !n;
+    setRoom($id("pbRoom"), picks); $id("pbRoom").textContent = T.hang;
     if (lbWork) {
       const on = picks.includes(lbWork), b = $id("lbPick");
-      b.textContent = on ? T.added : picks.length >= PICK_MAX ? T.full : T.add; b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = HEART + escapeHtml(on ? T.added : picks.length >= PICK_MAX ? T.full : T.add); b.setAttribute("aria-pressed", String(on));
       setRoom($id("lbRoom"), [lbWork]);
     }
   }
   function setPicking(on) {
-    picking = on; document.documentElement.classList.toggle("picking", on); $id("pickbar").hidden = !on;
+    picking = on; document.documentElement.classList.toggle("picking", on); $id("pickbar").hidden = !on; $id("pickBtn").setAttribute("aria-pressed", String(on));
     if (on && activeCat !== "postcards") { activeCat = "postcards"; activeSeries = activeFamily = null; userTouched = true; applyFilter(true); }
     syncPicks(); (on ? $id("pbEnd") : $id("pickBtn")).focus({ preventScroll:true });
   }
@@ -1660,8 +1666,8 @@
   }
   function openAsk() { if (!picks.length) return; drawAsk(); askd.showModal(); window.qTrack && qTrack("ask_open", { work_count: picks.length }); }
   $id("askH").textContent = T.ask; $id("askDm").textContent = T.dm; $id("askClose").textContent = T.close;
-  $id("lbAskBtn").textContent = T.one; $id("pbAsk").textContent = T.ask; $id("pbEnd").textContent = T.end;
-  $id("pickBtn").addEventListener("click", () => setPicking(true));
+  $id("lbAskBtn").textContent = T.one; $id("pbAsk").textContent = T.short; $id("pbAsk").setAttribute("aria-label", T.ask); $id("pbEnd").setAttribute("aria-label", T.end);
+  $id("pickBtn").addEventListener("click", () => { setMenu(false); setPicking(!picking); });
   $id("pbEnd").addEventListener("click", () => setPicking(false));
   $id("pbAsk").addEventListener("click", openAsk);
   $id("lbPick").addEventListener("click", () => togglePick(lbWork));
@@ -1669,7 +1675,7 @@
   const howd = $id("howd");
   $id("howBtn").textContent = $id("howH").textContent = T.how; $id("howClose").textContent = T.close;
   $id("howList").innerHTML = T.steps.map(([h, t]) => "<li><b>" + escapeHtml(h) + "</b>" + escapeHtml(t) + "</li>").join("");
-  $id("howBtn").addEventListener("click", () => howd.showModal());
+  $id("howBtn").addEventListener("click", () => { setMenu(false); howd.showModal(); });
   $id("howClose").addEventListener("click", () => howd.close());
   howd.addEventListener("click", e => { if (e.target === howd) howd.close(); });
   howd.addEventListener("keydown", e => e.stopPropagation());
@@ -1682,6 +1688,7 @@
     navigator.clipboard.writeText($id("askMsg").textContent).then(() => say(T.ok), () => say(T.ng));
   });
   addEventListener("keydown", e => { if (e.key === "Escape" && picking && !lb.classList.contains("open")) setPicking(false); });
+  new ResizeObserver(() => document.documentElement.style.setProperty("--mbw", menuBtn.offsetWidth + "px")).observe(menuBtn);   // SP: the heart sits just left of the menu button
   syncPicks();
 
   /* deep link: ?cat=kao opens the gallery already filtered (used by the QUADRAT hub's Illustration modal) */
