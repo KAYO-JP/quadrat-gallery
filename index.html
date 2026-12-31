@@ -1657,6 +1657,7 @@
     if (on === has) return true;
     if (on && picks.length >= PICK_MAX) { openFav(T.full); return false; }
     picks = on ? picks.concat(w) : picks.filter(p => p !== w);
+    if (on) window.qTrack && qTrack("heart_add", { work_id: w.file || w.title });
     try { localStorage.setItem("q-picks", JSON.stringify(picks.map(workKey))); } catch (e) {}
     syncPicks(); return true;
   }
